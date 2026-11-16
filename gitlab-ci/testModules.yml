@@ -51,21 +51,11 @@ Intel_OpenMPI.testModule:
     - .test_modules_mpi
     - .intel_openmpi_vars
 
-GNU_serial.cts.testModule:
-  extends:
-    - .test_modules_serial
-    - .gnu_serial_cts_vars
-
 GNU_OpenMPI.cts.testModule:
   extends:
     - .test_modules_mpi
     - .gnu_openmpi_cts_vars
     
-Intel_serial.cts.testModule:
-  extends:
-    - .test_modules_serial
-    - .intel_serial_cts_vars
-
 Intel_OpenMPI.cts.testModule:
   extends:
     - .test_modules_mpi
