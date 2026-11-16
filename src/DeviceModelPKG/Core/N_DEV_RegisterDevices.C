@@ -89,7 +89,7 @@ registerDevices(const DeviceCountMap& deviceMap,
 #endif
 
   registerTCADDevices(deviceMap, levelSet);
-  registerIBISDevices();
+  registerIBISDevices(deviceMap, levelSet);
   registerExternalDevices();
 
 #ifdef Xyce_RAD_MODELS

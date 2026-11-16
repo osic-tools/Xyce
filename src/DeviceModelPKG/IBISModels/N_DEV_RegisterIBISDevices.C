@@ -45,9 +45,10 @@ namespace Xyce {
 namespace Device {
 
 void
-registerIBISDevices()
+registerIBISDevices(const DeviceCountMap& deviceMap,
+                    const std::set<int>& levelSet)
 {
-  IBIS::registerDevice();
+  IBIS::registerDevice(deviceMap, levelSet);
 }
 
 } // namespace Device

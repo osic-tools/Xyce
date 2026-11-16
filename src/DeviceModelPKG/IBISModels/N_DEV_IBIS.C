@@ -1975,10 +1975,15 @@ Device *Traits::factory(const Configuration &configuration, const FactoryBlock &
   return new Master(configuration, factory_block, factory_block.solverState_, factory_block.deviceOptions_);
 }
 
-void registerDevice()
+void registerDevice(const DeviceCountMap& deviceMap, const std::set<int>& levelSet)
 {
-  Config<Traits>::addConfiguration()
-    .registerDevice("IBIS", 1);
+  static bool initialized = false;
+  if (!initialized && (deviceMap.empty() || (deviceMap.find("IBIS")!=deviceMap.end()))) 
+  {
+    initialized = true;
+    Config<Traits>::addConfiguration()
+      .registerDevice("IBIS", 1);
+  }
 }
 
 } // namespace IBIS

@@ -45,9 +45,10 @@ namespace Xyce {
 namespace Device {
 
 void
-registerExternalDevices()
+registerExternalDevices(const DeviceCountMap& deviceMap,
+                    const std::set<int>& levelSet)
 {
-  ExternDevice::registerDevice();
+  ExternDevice::registerDevice(deviceMap, levelSet);
 }
 
 } // namespace Device

@@ -351,7 +351,8 @@ inline std::ostream & operator<<(std::ostream & os, const VoltageNode & vn)
   return os;
 }
 
-void registerDevice();
+void registerDevice(const DeviceCountMap& deviceMap = DeviceCountMap(),
+                    const std::set<int>& levelSet = std::set<int>());
 
 } // namespace ExternDevice
 } // namespace Device

@@ -1361,11 +1361,16 @@ Device *Traits::factory(const Configuration &configuration, const FactoryBlock &
   return new DeviceMaster<Traits>(configuration, factory_block, factory_block.solverState_, factory_block.deviceOptions_);
 }
 
-void registerDevice()
+void registerDevice(const DeviceCountMap& deviceMap, const std::set<int>& levelSet)
 {
-  Config<Traits>::addConfiguration()
-    .registerDevice("ext", 1)
-    .registerModelType("ext", 1);
+  static bool initialized = false;
+  if (!initialized && (deviceMap.empty() || (deviceMap.find("EXT")!=deviceMap.end()))) 
+  {
+    initialized = true;
+    Config<Traits>::addConfiguration()
+      .registerDevice("ext", 1)
+      .registerModelType("ext", 1);
+  }
 }
 
 } // namespace ExternDevice

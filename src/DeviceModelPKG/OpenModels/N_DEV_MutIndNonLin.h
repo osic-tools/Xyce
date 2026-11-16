@@ -391,7 +391,8 @@ public:
   virtual bool loadDAEMatrices (Linear::Matrix & dFdx, Linear::Matrix & dQdx);
 };
 
-void registerDevice();
+void registerDevice(const DeviceCountMap& deviceMap = DeviceCountMap(),
+                    const std::set<int>& levelSet = std::set<int>());
 
 } // namespace MutIndNonLin
 } // namespace Device

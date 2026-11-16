@@ -41,7 +41,8 @@
 namespace Xyce {
 namespace Device {
 
-void registerMutualInductors();
+void registerMutualInductors(const DeviceCountMap& deviceMap = DeviceCountMap(),
+                         const std::set<int>& levelSet = std::set<int>());
 
 void registerOpenDevices(const DeviceCountMap& deviceMap = DeviceCountMap(),
                          const std::set<int>& levelSet = std::set<int>(), 
