@@ -3,7 +3,6 @@
 
 # arguments, specified via "-D"
 #   -DVERBOSITY=<0-5>
-#   -DDASHSUBMIT=<TRUE|FALSE>    # mostly for debugging to avoid cdash submission
 #   -DCMAKE_ARGS_LIST="-DVAR1=VAL1;-DVAR2=VAL2;..."  # arguments to pass directly to cmake
 #   -DCDASHVER=<version of cdash>  # should be either 3.1 or not set
 #   -DBUILD_TESTING=<TRUE|FALSE> # default is TRUE
@@ -106,7 +105,7 @@ function(CONVERTTESTXML inputfn subdirname track outfname)
       list(APPEND new_line_list ${outfline})
       if(VERBOSITY GREATER 1)
        message(STATUS "[VERB1]: outfline: ${outfline}")
-      endif() 
+      endif()
     else()
       list(APPEND new_line_list ${fline})
     endif()
@@ -244,44 +243,39 @@ if(NOT BUILD_TESTING)
 endif()
 
 # default FALSE
-if(NOT DEFINED USE_CTEST_TESTING)
+if(NOT USE_CTEST_TESTING)
   set(USE_CTEST_TESTING FALSE)
 endif()
 
 # default FALSE
-if(NOT DEFINED USE_GITLAB_CI_TESTING)
+if(NOT USE_GITLAB_CI_TESTING)
   set(USE_GITLAB_CI_TESTING FALSE)
 else()
   # if gitlab testing is on also set ctest testing on
   set(USE_CTEST_TESTING TRUE)
 endif()
 
-# default TRUE
-if(NOT DEFINED DASHSUBMIT)
-  set(DASHSUBMIT TRUE)
-endif()
-
 # default is to NOT do testing against a Trilinos/develop build
-if(NOT DEFINED TDEV_BUILD)
+if(NOT TDEV_BUILD)
   set(TDEV_BUILD FALSE)
 endif()
 
 # default FALSE
-if(NOT DEFINED MPI_TESTING)
+if(NOT MPI_TESTING)
   set(MPI_TESTING FALSE)
 endif()
 
 # the version of cdash matters for the custom Test.xml file that is
 # generated
-if(NOT DEFINED CDASHVER)
+if(NOT CDASHVER)
   set(CDASHVER 0.0)
 endif()
 
-if(NOT DEFINED SKIP_CTEST_CONFIGURE)
+if(NOT SKIP_CTEST_CONFIGURE)
   set(SKIP_CTEST_CONFIGURE FALSE)
 endif()
 
-if(NOT DEFINED SKIP_CTEST_BUILD)
+if(NOT SKIP_CTEST_BUILD)
   set(SKIP_CTEST_BUILD FALSE)
 endif()
 
@@ -301,27 +295,33 @@ else()
 endif()
 
 # default FALSE
-if(NOT DEFINED USE_CPACK_INSTALLER)
+if(NOT USE_CPACK_INSTALLER)
   set(USE_CPACK_INSTALLER FALSE)
 endif()
 
 # default FALSE
-if(NOT DEFINED USE_CMAKE_PATH)
+if(NOT USE_CMAKE_PATH)
   set(USE_CMAKE_PATH FALSE)
 endif()
 
-if (NOT DEFINED COVERAGE)
+if (NOT COVERAGE)
   SET(COVERAGE FALSE)
 endif()
 
+if(VERBOSITY GREATER 1)
+  message("[VERB1]: environment variable MYBUILDNAME=\"$ENV{MYBUILDNAME}\"")
+  message("[VERB1]: environment variable branch=\"$ENV{branch}\"")
+  message("[VERB1]: environment variable TESTSET=\"$ENV{TESTSET}\"")
+endif()
+
 # error check
-if(NOT DEFINED ENV{MYBUILDNAME})
+if("$ENV{MYBUILDNAME}" STREQUAL "")
   message(FATAL_ERROR "ERROR: Required environment variable \"MYBUILDNAME\" not set")
 endif()
-if(NOT DEFINED ENV{branch})
+if("$ENV{branch}" STREQUAL "")
   message(FATAL_ERROR "ERROR: Required environment variable \"branch\" not set")
 endif()
-if(NOT DEFINED ENV{TESTSET})
+if("$ENV{TESTSET}" STREQUAL "")
   message(FATAL_ERROR "ERROR: Required environment variable \"TESTSET\" not set")
 endif()
 
@@ -333,13 +333,13 @@ if (USE_GITLAB_CI_TESTING)
   set(CTEST_BINARY_DIRECTORY "$ENV{CI_PROJECT_DIR}/repos/build")
 elseif(USE_CTEST_TESTING)
 
-  if(NOT DEFINED Xyce_SOURCE_DIRECTORY)
+  if(NOT Xyce_SOURCE_DIRECTORY)
     set(CTEST_SOURCE_DIRECTORY "$ENV{WORKSPACE}/Xyce")
   else()
     set(CTEST_SOURCE_DIRECTORY "${Xyce_SOURCE_DIRECTORY}")
   endif()
 
-  if(NOT DEFINED Xyce_BINARY_DIRECTORY)
+  if(NOT Xyce_BINARY_DIRECTORY)
     set(CTEST_BINARY_DIRECTORY "$ENV{WORKSPACE}/build")
   else()
     set(CTEST_BINARY_DIRECTORY "${Xyce_BINARY_DIRECTORY}")
@@ -355,7 +355,6 @@ endif()
 set(CTEST_NIGHTLY_START_TIME "01:00:00 MDT")
 
 # initialize return codes from ctest_*() steps
-set(submitReturnVal 0)
 set(confReturnVal   0)
 set(buildReturnVal  0)
 set(testReturnVal   0)
@@ -384,6 +383,11 @@ endif()
 
 # add any postfix to the site
 set(CTEST_SITE "${CTEST_SITE} ${xyceSitePostFix}")
+
+# strip whitespace since that will/can lead to duplicate
+# lines on the dashboard, one correct line and one blank
+# line
+string(STRIP "${CTEST_SITE}" CTEST_SITE)
 
 if (NOT USE_CTEST_TESTING)
   # find the custom xyce regression testing script
@@ -415,8 +419,8 @@ set(CTEST_BUILD_NAME "$ENV{MYBUILDNAME}")
 # the "-DNUM_PROCS=N" is highest priority, followed by the environment
 # variable NUM_PROCS and finally try to get the count of physical cores
 # on the current platform and use that. If that fails use a default value.
-if(NOT DEFINED NUM_PROCS)
-  if(NOT DEFINED ENV{NUM_PROCS})
+if(NOT NUM_PROCS)
+  if("$ENV{NUM_PROCS}" STREQUAL "")
     # try to determine the number of physical cores if the user
     # didn't specify a value
     cmake_host_system_information(RESULT physCoreCount QUERY NUMBER_OF_PHYSICAL_CORES)
@@ -431,15 +435,15 @@ if(NOT DEFINED NUM_PROCS)
   endif()
 endif()
 
-if(NOT DEFINED NUM_PROCS_BUILD)
-  if(NOT DEFINED ENV{NUM_PROCS_BUILD})
+if(NOT NUM_PROCS_BUILD)
+  if("$ENV{NUM_PROCS_BUILD}" STREQUAL "")
     set(NUM_PROCS_BUILD ${NUM_PROCS})
   else()
     set(NUM_PROCS_BUILD $ENV{NUM_PROCS_BUILD})
   endif()
 endif()
-if(NOT DEFINED NUM_PROCS_TEST)
-  if(NOT DEFINED ENV{NUM_PROCS_TEST})
+if(NOT NUM_PROCS_TEST)
+  if("$ENV{NUM_PROCS_TEST}" STREQUAL "")
     set(NUM_PROCS_TEST ${NUM_PROCS})
   else()
     set(NUM_PROCS_TEST $ENV{NUM_PROCS_TEST})
@@ -448,7 +452,7 @@ endif()
 
 # note that "Weekly" is just a Nightly category with a different group
 # name
-if(NOT DEFINED ENV{TESTSET})
+if("$ENV{TESTSET}" STREQUAL "")
   message(FATAL_ERROR "ERROR: You must set the environment variable TESTSET to one of Nightly, Weekly or Experimental")
 endif()
 
@@ -459,16 +463,22 @@ if(USE_GITLAB_CI_TESTING)
   else()
     set(TESTGROUP "${CDASH_GROUP}")
   endif()
-  set(XYCE_TEST_LABEL_FILTER "nightly")
+  if(NOT XYCE_TEST_LABEL_FILTER)
+    set(XYCE_TEST_LABEL_FILTER "nightly")
+  endif()
 else()
   if("$ENV{TESTSET}" STREQUAL "Nightly")
     set(MODEL "Nightly")
     set(TESTGROUP "Nightly")
-    set(XYCE_TEST_LABEL_FILTER "nightly")
+    if(NOT XYCE_TEST_LABEL_FILTER)
+      set(XYCE_TEST_LABEL_FILTER "nightly")
+    endif()
   elseif("$ENV{TESTSET}" STREQUAL "Weekly")
     set(MODEL "Nightly")
     set(TESTGROUP "Latest_Weekly")
-    set(XYCE_TEST_LABEL_FILTER "weekly")
+    if(NOT XYCE_TEST_LABEL_FILTER)
+      set(XYCE_TEST_LABEL_FILTER "weekly")
+    endif()
   else()
     set(MODEL "Experimental")
     set(TESTGROUP "Experimental")
@@ -476,11 +486,11 @@ else()
 endif()
 
 # default "nightly"
-if(NOT DEFINED XYCE_TEST_LABEL_FILTER)
+if(NOT XYCE_TEST_LABEL_FILTER)
   set(XYCE_TEST_LABEL_FILTER "nightly")
 endif()
 
-if(NOT DEFINED CTEST_PROJECT_NAME OR "${CTEST_PROJECT_NAME}" STREQUAL "")
+if(NOT CTEST_PROJECT_NAME)
   set(CTEST_PROJECT_NAME "Xyce")
 endif()
 if("$ENV{branch}" MATCHES "^release.*")
@@ -489,7 +499,7 @@ endif()
 
 set(CTEST_DROP_METHOD "https")
 
-if(NOT DEFINED CTEST_DROP_SITE)
+if(NOT CTEST_DROP_SITE)
   set(CTEST_DROP_SITE "ramses-cdash.sandia.gov")
 endif()
 
@@ -545,7 +555,7 @@ if(BUILD_WITH_SANITIZERS)
   if(NOT MY_SYMBOLIZER)
     message("Unable to find symbolizer. Sanitizer output will not include line-number information")
   endif()
-  
+
   if(MY_SYMBOLIZER)
     message("Found sanitizer symbolizer: ${MY_SYMBOLIZER}")
     set(ENV{ASAN_SYMBOLIZER_PATH} "${MY_SYMBOLIZER}")
@@ -586,6 +596,7 @@ endif()
 # begin ctest procedures. MODEL should be one of Nightly, Weekly,
 # Continuous or Experimental. this can use custom categories via the
 # GROUP option to ctest_start() if desired
+##set(CTEST_USE_LAUNCHERS ON)
 ctest_start(${MODEL} GROUP ${TESTGROUP})
 
 # this runs cmake on xyce
@@ -620,7 +631,7 @@ if(buildReturnVal EQUAL 0)
     if(VERBOSITY GREATER 1)
       message("[VERB1]: tests PARALLEL_LEVEL being set to ${NUM_PROCS_TEST} and label ${XYCE_TEST_LABEL_FILTER}")
     endif()
-    set( ENV{XYCE_NO_TRACKING} "notrack")
+    set(ENV{XYCE_NO_TRACKING} "notrack")
     ctest_test(RETURN_VALUE testReturnVal
       PARALLEL_LEVEL ${NUM_PROCS_TEST}
       INCLUDE_LABEL "${XYCE_TEST_LABEL_FILTER}"
@@ -632,7 +643,7 @@ if(buildReturnVal EQUAL 0)
     # generate code coverage information
     if(COVERAGE)
       # Coverage
-      find_program(CTEST_COVERAGE_COMMAND 
+      find_program(CTEST_COVERAGE_COMMAND
         NAMES gcov
         REQUIRED)
 
@@ -747,7 +758,7 @@ if(buildReturnVal EQUAL 0)
       # XML file by the custom xyce perl script to the same generated by
       # ctest. this will make the configure, build, and test results
       # show up on the same line in cdash.
-      if(VERBOSITY GREATER_EQUAL 1) 
+      if(VERBOSITY GREATER_EQUAL 1)
         message("[VERB1]: Converting Xyce test XML file '${fname}.xml' to ctest format in subdirectory '${testSubDirName}'")
       endif()
       CONVERTTESTXML(${fname}.xml
@@ -765,27 +776,23 @@ if(USE_CPACK_INSTALLER)
 endif()
 
 # submit results to the dashboard
-if(VERBOSITY GREATER_EQUAL 1)
-  message("[VERB1]: DASHSUBMIT: ${DASHSUBMIT}")
-endif()
+ctest_submit(PARTS Test)
 
-if(DASHSUBMIT)
-  ctest_submit(RETRY_COUNT 10 
-    RETRY_DELAY 30
-    RETURN_VALUE submitReturnVal)
+if(XYCE_EXTRA_CDASH_FILES)
   if(VERBOSITY GREATER_EQUAL 1)
-    message("[VERB1]: ctest_submit() exited with return value: ${submitReturnVal}")
-  endif() 
+    message("[VERB1]: trying to submit file: \"${XYCE_EXTRA_CDASH_FILES}\"")
+  endif()
+  ctest_upload(FILES "${XYCE_EXTRA_CDASH_FILES}")
+  ctest_submit(PARTS Upload)
 endif()
 
 # exit with error if any of the ctest_*() functions failed
-if (submitReturnVal OR confReturnVal OR buildReturnVal OR testReturnVal)
+if (confReturnVal OR buildReturnVal OR testReturnVal)
   if(VERBOSITY GREATER_EQUAL 1)
     message("[VERB1]: return values:")
     message("    confReturnVal: ${confReturnVal}")
     message("    buildReturnVal: ${buildReturnVal}")
     message("    testReturnVal: ${testReturnVal}")
-    message("    submitReturnVal: ${submitReturnVal}")
   endif()
   message(FATAL_ERROR "There were failures during ctest")
 endif()

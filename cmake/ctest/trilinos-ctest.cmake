@@ -18,34 +18,34 @@ endif()
 
 cmake_minimum_required(VERSION 3.23)
 
-if(NOT DEFINED GROUP)
+if(NOT GROUP)
   set(GROUP "Nightly")
 endif()
 
 # you need this to match the one you'll be using when building xyce so
 # if pass it in if it's not the default as set below
-if(NOT DEFINED OSX_TOOLKIT_VERSION)
+if(NOT OSX_TOOLKIT_VERSION)
   set(OSX_TOOLKIT_VERSION "12.5")
 endif()
 
-if(NOT DEFINED CTEST_PROJECT_NAME)
+if(NOT CTEST_PROJECT_NAME)
   # default if not defined via command line argument
   set(CTEST_PROJECT_NAME "Xyce")
 endif()
 
 set(CTEST_DROP_METHOD "https")
 
-if(NOT DEFINED CTEST_DROP_SITE)
+if(NOT CTEST_DROP_SITE)
   # default if not defined via command line argument
   set(CTEST_DROP_SITE "ramses-cdash.sandia.gov")
 endif()
 
 set(CTEST_DROP_LOCATION "/submit.php?project=${CTEST_PROJECT_NAME}")
 
-if(NOT DEFINED BUILD_DIR)
+if(NOT BUILD_DIR)
   message(FATAL_ERROR "ERROR: Must pass in correct \"-DBUILD_DIR=<directory name>\"")
 endif()
-if(NOT DEFINED BUILD_NAME)
+if(NOT BUILD_NAME)
   message(FATAL_ERROR "ERROR: Must pass in \"-DBUILD_NAME=<dashboard build name>\"")
 endif()
 
@@ -55,12 +55,12 @@ if(VERBOSITY GREATER 1)
 endif()
 
 # default is to build without MPI
-if(NOT DEFINED BUILD_WITH_MPI)
+if(NOT BUILD_WITH_MPI)
   set(BUILD_WITH_MPI "NO")
 endif()
 
 # default is to build shared libraries
-if(NOT DEFINED BUILD_SHARED)
+if(NOT BUILD_SHARED)
   set(BUILD_SHARED "ON")
 endif()
 
@@ -88,17 +88,24 @@ endif()
 if(VERBOSITY GREATER 4)
   message("[VERB5]: ENV{SNLSYSTEM} = $ENV{SNLSYSTEM}")
 endif()
-if($ENV{SNLSYSTEM} MATCHES "^cts*")
+if("$ENV{SNLSYSTEM}" MATCHES "^cts*")
   set(CTEST_SITE "cts")
 endif()
 
+# setting SITE_APPEND to an empty string is valid
 if(NOT DEFINED SITE_APPEND)
   set(CTEST_SITE "${CTEST_SITE} TrilinosDev")
 else()
   set(CTEST_SITE "${CTEST_SITE} ${SITE_APPEND}")
 endif()
+
+# strip whitespace since that will/can lead to duplicate
+# lines on the dashboard, one correct line and one blank
+# line
+string(STRIP "${CTEST_SITE}" CTEST_SITE)
+
 if(VERBOSITY GREATER 0)
-  message("[VERB]: CTEST_SITE = ${CTEST_SITE}")
+  message("[VERB]: CTEST_SITE = \"${CTEST_SITE}\"")
 endif()
 
 # The following sets variables as required for the trilinos cmake
@@ -265,5 +272,3 @@ ctest_submit(PARTS Build)
 if(NOT BuildRetVal EQUAL 0)
   message(FATAL_ERROR "Return value of build step: ${BuildRetVal}")
 endif()
-
-ctest_submit(RETRY_COUNT 10 RETRY_DELAY 30)
