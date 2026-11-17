@@ -3,7 +3,7 @@
 
 # arguments:
 #   -DVERBOSITY=<0-5>
-#   -DGROUP=<Nightly|OnDemand|Deploy>
+#   -DCDASH_GROUP=<Nightly|OnDemand|Deploy>
 #   -DBUILD_SHARED=<ON|OFF>
 #   -DBUILD_WITH_MPI=<ON|OFF>
 #   -DBUILD_DIR=<subdirectory in which to actually build trilinos>
@@ -18,8 +18,8 @@ endif()
 
 cmake_minimum_required(VERSION 3.23)
 
-if(NOT GROUP)
-  set(GROUP "Nightly")
+if(NOT CDASH_GROUP)
+  set(CDASH_GROUP "Nightly")
 endif()
 
 # you need this to match the one you'll be using when building xyce so
@@ -258,7 +258,7 @@ set(CTEST_CMAKE_GENERATOR "Ninja")
 SET(CMAKE_MODULE_PATH
   "$ENV{WORKSPACE}/Trilinos/cmake/tribits/core/utils")
 
-ctest_start(Nightly GROUP ${GROUP})
+ctest_start(Nightly GROUP ${CDASH_GROUP})
 ctest_configure(RETURN_VALUE ConfRetVal)
 ctest_submit(PARTS Configure)
 if(NOT ConfRetVal EQUAL 0)
