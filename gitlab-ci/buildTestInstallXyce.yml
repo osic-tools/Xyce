@@ -55,6 +55,7 @@ include:
       ctest_cmd=(
         ctest --timeout 600
           --output-junit "${CI_PROJECT_DIR}/${JUnitResultsFile}"
+          -DCDASH_GROUP="Nightly"
           -DVERBOSITY=5
           -C ${cmakeBuildType}
           -DUSE_GITLAB_CI_TESTING=ON
