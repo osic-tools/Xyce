@@ -236,10 +236,6 @@ class BaseDevice(object):
         #   self.d_params
         #   self.i_params
         #   self.s_params
-        #
-        # NOTE: subclasses that override finalize() MUST call
-        # super().finalize() so base-class teardown (e.g. Kokkos finalize in
-        # KokkosDevice) still runs. This replaces the old __del__ chain.
         pass
 
     # this function must be overridden to provide device definition
