@@ -230,7 +230,10 @@ bool EpetraSerialComm::pack( const int * val, const int count, char * buf,
 		const int size, int & pos ) const
 {
   int bC = count * sizeof(int);
-  memcpy( (void*)(buf+pos), (void*)(val), bC );
+  if( val != NULL)
+  {
+    memcpy( (void*)(buf+pos), (void*)(val), bC );
+  }
   pos += bC;
 
   return true;
@@ -266,8 +269,11 @@ bool EpetraSerialComm::pack( const double * val, const int count, char * buf,
 		const int size, int & pos ) const
 {
   int bC = count * sizeof(double);
-  memcpy( (void*)(buf+pos), (void*)(val), bC );
-  pos += bC;
+  if( val != NULL)
+  {
+    memcpy( (void*)(buf+pos), (void*)(val), bC );
+    pos += bC;
+  }
 
   return true;
 }
@@ -284,8 +290,11 @@ bool EpetraSerialComm::pack( const long * val, const int count, char * buf,
                 const int size, int & pos ) const
 {
   int bC = count * sizeof(long);
-  memcpy( (void*)(buf+pos), (void*)(val), bC );
-  pos += bC;
+  if( val != NULL)
+  {
+    memcpy( (void*)(buf+pos), (void*)(val), bC );
+    pos += bC;
+  }
 
   return true;
 }
@@ -302,8 +311,11 @@ bool EpetraSerialComm::unpack( const char * buf, const int size, int & pos,
 		int * val, const int count ) const
 {
   int bC = count * sizeof(int);
-  memcpy( (void*)(val), (void*)(buf+pos), bC );
-  pos += bC;
+  if( val!=NULL )
+  {
+    memcpy( (void*)(val), (void*)(buf+pos), bC );
+    pos += bC;
+  }
 
   return true;
 }
@@ -320,8 +332,11 @@ bool EpetraSerialComm::unpack( const char * buf, const int size, int & pos,
 		char * val, const int count ) const
 {
   int bC = count * sizeof(char);
-  memcpy( (void*)(val), (void*)(buf+pos), bC );
-  pos += bC;
+  if( val!= NULL )
+  {
+    memcpy( (void*)(val), (void*)(buf+pos), bC );
+    pos += bC;
+  }
 
   return true;
 }
@@ -338,8 +353,11 @@ bool EpetraSerialComm::unpack( const char * buf, const int size, int & pos,
 		double * val, const int count ) const
 {
   int bC = count * sizeof(double);
-  memcpy( (void*)(val), (void*)(buf+pos), bC );
-  pos += bC;
+  if( val!=NULL )
+  {
+    memcpy( (void*)(val), (void*)(buf+pos), bC );
+    pos += bC;
+  }
 
   return true;
 }
@@ -356,8 +374,11 @@ bool EpetraSerialComm::unpack( const char * buf, const int size, int & pos,
                 long * val, const int count ) const
 {
   int bC = count * sizeof(long);
-  memcpy( (void*)(val), (void*)(buf+pos), bC );
-  pos += bC;
+  if( val!=NULL )
+  {
+    memcpy( (void*)(val), (void*)(buf+pos), bC );
+    pos += bC;
+  }
 
   return true;
 }

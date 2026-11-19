@@ -599,6 +599,7 @@ RestartMgr::restoreRestartData(
                        << "dataSize: " << dataSize << std::endl;
 
         bsize = dataSize;
+        delete [] buf;
         buf = new char[bsize];
 
         inStream->read( buf, dataSize);
