@@ -86,7 +86,6 @@ please visit the \XyceTM{} web page at
 
 \subsubsection*{Enhanced Solver Stability, Performance and Features}
 \begin{XyceItemize}
-\item Add new items here
 \item Most independent sources now have analytical sensitivity functions implemented. (see issue 849 in the fixed defects table)  Previously, sensitivities with respect to independent source parameters had to rely on finite differences.  With analytical derivatives, sensitivity analysis will be more accurate and faster run times.
   \item Sensitivity analysis parameters can now be specified conveniently using the device name, alone.  Currently this new feature is only applied to independent source devices.   To use this feature, use the field \texttt{sensdevicename=string} on the \texttt{.sens} line, instead of the \texttt{param=string} field.
 \end{XyceItemize}
@@ -98,11 +97,12 @@ please visit the \XyceTM{} web page at
 
 \subsubsection*{Important Announcements}
 \begin{XyceItemize}
-  \item \Xyce{} has removed support for autotools configuration and build system for release 7.11. This notice is only relevant for users that build Xyce from source code. Please consult the CMake building guide for updated information: \newline
+  \item \Xyce{} has removed support for autotools configuration and build system for release 7.11. This notice is only relevant for users that build \Xyce{} from source code. Please consult the CMake building guide for updated information: \newline
   {\color{XyceDeepRed}\url{https://github.com/Xyce/Xyce/blob/master/INSTALL.md}}. 
   \item \Xyce{} now requires CMake version 3.26 or later. This is enforced via an invocation of \\
     \emph{cmake\_minimum\_required()} within \Xyce{}'s cmake script and an error will reported 
     during configuration if this requirement is not met.
+  \item Due to a programmatic conflict in Trilinos, the official 7.11 release builds of \Xyce{} will not include Basker, which provides a direct linear solver for HB and PCE analysis. Users that build \Xyce{} from source can still enable this solver from Amesos2.
 \end{XyceItemize}
 
 \newpage
@@ -117,7 +117,7 @@ The following platforms have been subject to certification testing for the
 \begin{XyceItemize}
   \item Red Hat Enterprise Linux${}^{\mbox{\textregistered}}$ 8, x86-64 (serial and parallel)
   \item Microsoft Windows 11${}^{\mbox{\textregistered}}$, x86-64 (serial)
-  \item Apple${}^{\mbox{\textregistered}}$ macOS, x86-64 (serial and parallel)
+  \item Apple${}^{\mbox{\textregistered}}$ macOS, arm64, M-series CPUs (serial and parallel)
 \end{XyceItemize}
 
 
@@ -129,7 +129,7 @@ systems.
     and parallel)
   \item Distributions of Linux other than Red Hat Enterprise Linux 6
   \item Microsoft Windows under Cygwin and MinGW
-  \item Apple${}^{\mbox{\textregistered}}$ macOS, arm64, M-series CPUs (serial)
+  \item Apple${}^{\mbox{\textregistered}}$ macOS, x86-64 (serial and parallel)
 \end{XyceItemize}
 
 
