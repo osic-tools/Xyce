@@ -4,7 +4,7 @@
 # arguments, specified via "-D"
 #   -DVERBOSITY=<0-5>
 #   -DCMAKE_ARGS_LIST="-DVAR1=VAL1;-DVAR2=VAL2;..."  # arguments to pass directly to cmake
-#   -DCDASHVER=<version of cdash>  # should be either 3.1 or not set
+#   -DCDASHVER=<version of cdash>  # should be either 3.1, 4 or not set
 #   -DBUILD_TESTING=<TRUE|FALSE> # default is TRUE
 #   -DRXR_APPEND_TAGS="tags as used by run_xyce_regression script to add"
 #   -DMPI_TESTING=<TRUE|FALSE>
@@ -130,7 +130,7 @@ function(GET_XYCE_CAPABILITIES xyce_exe)
     ERROR_VARIABLE term_cap_out)
 
   # if the execution fails
-  if(NOT ${res_ret} EQUAL 0)
+  if(NOT res_ret EQUAL 0)
     message("ERROR: when querying Xyce capabilities. Error output:")
     message(FATAL_ERROR "error trying to query ${xyce_exe}. Output was: ${term_cap_out}")
   endif()
@@ -237,8 +237,9 @@ if(NOT VERBOSITY)
   set(VERBOSITY 0)
 endif()
 
-# default to turn testing on
-if(NOT BUILD_TESTING)
+# default to turn testing on. use "NOT DEFINED" so that an explicitly
+# passed false value (e.g. -DBUILD_TESTING=OFF) is not reset to ON.
+if(NOT DEFINED BUILD_TESTING)
   set(BUILD_TESTING ON)
 endif()
 
@@ -283,7 +284,7 @@ if(TDEV_BUILD)
   set(xyceSitePostFix "Xyce TrilinosDev")
 else()
   # NOT building against Trilinos/develop
-  if($ENV{XYCE_MPI})
+  if("$ENV{XYCE_MPI}")
     if(MPI_TESTING)
       set(xyceSitePostFix "PbPr")
     else()
@@ -366,18 +367,18 @@ execute_process(COMMAND "${HNAME}"
   OUTPUT_VARIABLE HOST_NAME
   OUTPUT_STRIP_TRAILING_WHITESPACE)
 
-if("${HOST_NAME}" MATCHES "^ascic[0-9]*")
+if("${HOST_NAME}" MATCHES "^ascic[0-9]+")
   set(CTEST_SITE "ascic")
-elseif("${HOST_NAME}" MATCHES "cee-build[0-9]*")
+elseif("${HOST_NAME}" MATCHES "^cee-build[0-9]+")
   set(CTEST_SITE "cee-build")
 else()
-  set(CTEST_SITE ${HOST_NAME})
+  set(CTEST_SITE "${HOST_NAME}")
 endif()
 
 if(VERBOSITY GREATER 4)
   message("[VERB5]: ENV{SNLSYSTEM} = $ENV{SNLSYSTEM}")
 endif()
-if("$ENV{SNLSYSTEM}" MATCHES "^cts*")
+if("$ENV{SNLSYSTEM}" MATCHES "^cts[12]")
   set(CTEST_SITE "cts")
 endif()
 
@@ -509,7 +510,6 @@ if(VERBOSITY GREATER 4)
   message("[VERB5]: CMAKE_ARGS_LIST = ${CMAKE_ARGS_LIST}")
 endif()
 
-# default to a "Debug" build if not specified
 set(XYCE_CMAKE_CONF_ARG "")
 foreach(cmakeopt IN LISTS CMAKE_ARGS_LIST)
   set(XYCE_CMAKE_CONF_ARG "${XYCE_CMAKE_CONF_ARG} \"${cmakeopt}\"")
@@ -528,10 +528,10 @@ endif()
 find_program(NINJA_COMMAND ninja)
 if(NINJA_COMMAND MATCHES "NINJA_COMMAND-NOTFOUND" )
   set(CTEST_CMAKE_GENERATOR "Unix Makefiles")
-  set(CTEST_CONFIGURE_COMMAND "${CTEST_CMAKE_COMMAND} --log-level=Debug \"-GUnix Makefiles\"")
+  set(CTEST_CONFIGURE_COMMAND "\"${CTEST_CMAKE_COMMAND}\" \"--log-level=Debug\" \"-GUnix Makefiles\"")
 else()
   set(CTEST_CMAKE_GENERATOR "Ninja Multi-Config")
-  set(CTEST_CONFIGURE_COMMAND "\"${CTEST_CMAKE_COMMAND}\" --log-level=Debug \"-GNinja Multi-Config\"")
+  set(CTEST_CONFIGURE_COMMAND "\"${CTEST_CMAKE_COMMAND}\" \"--log-level=Debug\" \"-GNinja Multi-Config\"")
   if(NOT CTEST_CONFIGURATION_TYPE)
     set(CTEST_CONFIGURATION_TYPE "Release")
   endif()
@@ -550,7 +550,7 @@ if(BUILD_WITH_SANITIZERS)
   # to the stack traces output by the sanitizer.
   find_program(MY_SYMBOLIZER llvm-symbolizer)
   if(NOT MY_SYMBOLIZER)
-    find_program(MY_SYBMOLIZER addr2line)
+    find_program(MY_SYMBOLIZER addr2line)
   endif()
   if(NOT MY_SYMBOLIZER)
     message("Unable to find symbolizer. Sanitizer output will not include line-number information")
@@ -573,12 +573,12 @@ endif()
 
 # coverage
 if(COVERAGE)
-  set(CTEST_CONFIGURE_COMMAND "${CTEST_CONFIGURE_COMMAND} -DXyce_ENABLE_CODE_COVERAGE=ON")
+  set(CTEST_CONFIGURE_COMMAND "${CTEST_CONFIGURE_COMMAND} \"-DXyce_ENABLE_CODE_COVERAGE=ON\"")
 endif()
 
 set(CTEST_CONFIGURE_COMMAND "${CTEST_CONFIGURE_COMMAND} ${XYCE_CMAKE_CONF_ARG}")
-set(CTEST_CONFIGURE_COMMAND "${CTEST_CONFIGURE_COMMAND} -DBUILD_TESTING=${BUILD_TESTING}")
-set(CTEST_CONFIGURE_COMMAND "${CTEST_CONFIGURE_COMMAND} ${CTEST_SOURCE_DIRECTORY}")
+set(CTEST_CONFIGURE_COMMAND "${CTEST_CONFIGURE_COMMAND} \"-DBUILD_TESTING=${BUILD_TESTING}\"")
+set(CTEST_CONFIGURE_COMMAND "${CTEST_CONFIGURE_COMMAND} \"${CTEST_SOURCE_DIRECTORY}\"")
 
 if(VERBOSITY GREATER 1)
   message("[VERB1]: CTEST_CONFIGURE_COMMAND = ${CTEST_CONFIGURE_COMMAND}")
@@ -623,151 +623,146 @@ if(NOT buildReturnVal EQUAL 0)
   message(FATAL_ERROR "Build returned value: ${buildReturnVal}")
 endif()
 
-# if the build succeeds, as indicated by a zero return value, proceed,
-# otherwise skip to submission
-set(testReturnVal 0) # initialize
-if(buildReturnVal EQUAL 0)
-  if(USE_CTEST_TESTING)
+if(USE_CTEST_TESTING)
+  if(VERBOSITY GREATER 1)
+    message("[VERB1]: tests PARALLEL_LEVEL being set to ${NUM_PROCS_TEST} and label ${XYCE_TEST_LABEL_FILTER}")
+  endif()
+  set(ENV{XYCE_NO_TRACKING} "notrack")
+  ctest_test(RETURN_VALUE testReturnVal
+    PARALLEL_LEVEL ${NUM_PROCS_TEST}
+    INCLUDE_LABEL "${XYCE_TEST_LABEL_FILTER}"
+    EXCLUDE_LABEL "${EXCLUDE_TESTS_WITH_LABEL}")
+  if(VERBOSITY GREATER 1)
+    message("[VERB1]: ctest_test() exited with return value: ${testReturnVal}")
+  endif()
+
+  # generate code coverage information
+  if(COVERAGE)
+    # Coverage
+    find_program(CTEST_COVERAGE_COMMAND
+      NAMES gcov
+      REQUIRED)
+
+    ctest_coverage(CAPTURE_CMAKE_ERROR covRetVal)
     if(VERBOSITY GREATER 1)
-      message("[VERB1]: tests PARALLEL_LEVEL being set to ${NUM_PROCS_TEST} and label ${XYCE_TEST_LABEL_FILTER}")
+      message("[VERB1]: ctest_coverage() exited with return value: ${covRetVal}")
     endif()
-    set(ENV{XYCE_NO_TRACKING} "notrack")
-    ctest_test(RETURN_VALUE testReturnVal
-      PARALLEL_LEVEL ${NUM_PROCS_TEST}
-      INCLUDE_LABEL "${XYCE_TEST_LABEL_FILTER}"
-      EXCLUDE_LABEL "${EXCLUDE_TESTS_WITH_LABEL}")
+  endif()
+
+else()
+  # DEPRECATED: We can get rid of this once fully ctest-ified. It's
+  # only relevant for run_xyce_regression
+
+  # generate the taglist for the regression testing script
+  if(CTEST_CONFIGURATION_TYPE)
+    set(XYCE_EXE "${CTEST_BINARY_DIRECTORY}/src/${CTEST_CONFIGURATION_TYPE}/Xyce")
+  else()
+    set(XYCE_EXE "${CTEST_BINARY_DIRECTORY}/src/Xyce")
+  endif()
+
+  GET_XYCE_CAPABILITIES(${XYCE_EXE})
+
+  # determine if this was a parallel build, if that is the case
+  # testing actually consists of two phases, 1) testing with "mpirun"
+  # and then 2) running serial tests that don't have the "nompi" tag
+  # directly with the "Xyce" executable
+  string(FIND ${TAGLIST} "+parallel" doMpiTesting)
+
+  if(doMpiTesting LESS 0 AND MPI_TESTING)
+    message(FATAL_ERROR "ERROR: Requested MPI testing but the Xyce binary was not built with MPI support. Taglist: ${TAGLIST}")
+  endif()
+
+  if(MPI_TESTING)
+
+    # if this is an openmpi build and mpi testing was requested run the
+    # regression testing script for such tests
+    message("performing OpenMPI testing...")
+
+    # some tests don't work with mpi
+    set(TAGLIST "${TAGLIST}?hb?ac?mpde-klu")
+
+    set(MPICMD "mpirun -np 2 --bind-to none ${XYCE_EXE}")
+
     if(VERBOSITY GREATER 1)
-      message("[VERB1]: ctest_test() exited with return value: ${testReturnVal}")
+      message("[VERB2]: TAGLIST (parallel)=\"${TAGLIST}\"")
     endif()
 
-    # generate code coverage information
-    if(COVERAGE)
-      # Coverage
-      find_program(CTEST_COVERAGE_COMMAND
-        NAMES gcov
-        REQUIRED)
-
-      ctest_coverage(CAPTURE_CMAKE_ERROR covRetVal)
-      if(VERBOSITY GREATER 1)
-        message("[VERB1]: ctest_coverage() exited with return value: ${covRetVal}")
-      endif()
-    endif()
+    RUNXYCEREGRESSION(${TAGLIST} "${CTEST_BINARY_DIRECTORY}/PbPr_regr_test_results_all" ${MPICMD})
+    list(APPEND regFileNames "${CTEST_BINARY_DIRECTORY}/PbPr_regr_test_results_all")
 
   else()
-    # DEPRECATED: We can get rid of this once fully ctest-ified. It's
-    # only relevant for run_xyce_regression
 
-    # generate the taglist for the regression testing script
-    if(CTEST_CONFIGURATION_TYPE)
-      set(XYCE_EXE "${CTEST_BINARY_DIRECTORY}/src/${CTEST_CONFIGURATION_TYPE}/Xyce")
-    else()
-      set(XYCE_EXE "${CTEST_BINARY_DIRECTORY}/src/Xyce")
-    endif()
+    # if this is a parallel build but serial run, set things accordingly
+    string(REPLACE "+parallel" "+serial-nompi" TAGLIST ${TAGLIST})
 
-    GET_XYCE_CAPABILITIES(${XYCE_EXE})
+    RUNXYCEREGRESSION(${TAGLIST} "${CTEST_BINARY_DIRECTORY}/regr_test_results_all"
+      ${XYCE_EXE})
 
-    # determine if this was a parallel build, if that is the case
-    # testing actually consists of two phases, 1) testing with "mpirun"
-    # and then 2) running serial tests that don't have the "nompi" tag
-    # directly with the "Xyce" executable
-    string(FIND ${TAGLIST} "+parallel" doMpiTesting)
+    list(APPEND regFileNames "${CTEST_BINARY_DIRECTORY}/regr_test_results_all")
 
-    if(doMpiTesting LESS 0 AND MPI_TESTING)
-      message(FATAL_ERROR "ERROR: Requested MPI testing but the Xyce binary was not built with MPI support. Taglist: ${TAGLIST}")
-    endif()
-
-    if(MPI_TESTING)
-
-      # if this is an openmpi build and mpi testing was requested run the
-      # regression testing script for such tests
-      message("performing OpenMPI testing...")
-
-      # some tests don't work with mpi
-      set(TAGLIST "${TAGLIST}?hb?ac?mpde-klu")
-
-      set(MPICMD "mpirun -np 2 --bind-to none ${XYCE_EXE}")
-
-      if(VERBOSITY GREATER 1)
-        message("[VERB2]: TAGLIST (parallel)=\"${TAGLIST}\"")
-      endif()
-
-      RUNXYCEREGRESSION(${TAGLIST} "${CTEST_BINARY_DIRECTORY}/PbPr_regr_test_results_all" ${MPICMD})
-      list(APPEND regFileNames "${CTEST_BINARY_DIRECTORY}/PbPr_regr_test_results_all")
-
-    else()
-
-      # if this is a parallel build but serial run, set things accordingly
-      string(REPLACE "+parallel" "+serial-nompi" TAGLIST ${TAGLIST})
-
-      RUNXYCEREGRESSION(${TAGLIST} "${CTEST_BINARY_DIRECTORY}/regr_test_results_all"
-        ${XYCE_EXE})
-
-      list(APPEND regFileNames "${CTEST_BINARY_DIRECTORY}/regr_test_results_all")
-
-    endif()
-
-    # run the perl script to summarize results for submission to the dashboard
-    if(VERBOSITY GREATER 1)
-      message("[VERB2]: XYCE_CDASH_GEN = ${XYCE_CDASH_GEN}")
-      message("[VERB2]:   CTEST_SITE = ${CTEST_SITE}")
-      message("[VERB2]:   MYBUILDNAME = $ENV{MYBUILDNAME}")
-      message("[VERB2]:   branch = $ENV{branch}")
-      message("[VERB2]:   regression results file names = ${regFileNames}")
-      message("[VERB2]:  site postfix = ${xyceSitePostFix}")
-      message("[VERB2]:   TESTSET = $ENV{TESTSET}")
-    endif()
-
-    # combine multiple results files into a single file
-    foreach(fname IN LISTS regFileNames)
-
-      # read in the results file and convert it to an XML format suitable
-      # for submission to cdash
-      message("executing custom xyce regression report script, ${XYCE_CDASH_GEN} for ${fname}")
-      execute_process(COMMAND ${XYCE_CDASH_GEN}
-        "--no-submit"
-        ${CTEST_SITE}
-        $ENV{MYBUILDNAME}
-        $ENV{branch}
-        ${fname}
-        $ENV{TESTSET}
-        OUTPUT_VARIABLE submitOut
-        ERROR_VARIABLE submitOut
-        RESULT_VARIABLE xyce_cdash_gen_result)
-
-      if(VERBOSITY GREATER 3)
-        message("[VERB4]: Command was:")
-        message("[VERB4]: ${XYCE_CDASH_GEN} ${CTEST_SITE} $ENV{MYBUILDNAME} $ENV{branch} ${fname} $ENV{TESTSET}")
-        message("[VERB4]: exit status of script ${XYCE_CDASH_GEN}: ${xyce_cdash_gen_result}")
-        message("[VERB4]: screen output from script ${XYCE_CDASH_GEN}: ${submitOut}")
-      endif()
-      if(NOT xyce_cdash_gen_result EQUAL 0)
-        message(FATAL_ERROR "ERROR: Conversion of results to XML failed.")
-      endif()
-
-      # figure out the directory for the dashboard submission and copy the
-      # custom results file into it
-      GETTESTSUBDIR(${CTEST_BINARY_DIRECTORY}/Testing testSubDirName)
-      if(VERBOSITY GREATER 4)
-        message("[VERB5]: Active \"Testing\" subdirectory name: ${testSubDirName}")
-      endif()
-      if(VERBOSITY GREATER 4)
-        message("[VERB5]: Using \"${testSubDirName}\" for test results")
-      endif()
-
-      # this will convert the "BuildStamp" generated and written to the
-      # XML file by the custom xyce perl script to the same generated by
-      # ctest. this will make the configure, build, and test results
-      # show up on the same line in cdash.
-      if(VERBOSITY GREATER_EQUAL 1)
-        message("[VERB1]: Converting Xyce test XML file '${fname}.xml' to ctest format in subdirectory '${testSubDirName}'")
-      endif()
-      CONVERTTESTXML(${fname}.xml
-        ${testSubDirName}
-        $ENV{TESTSET}
-        "Test")
-
-    endforeach()
   endif()
+
+  # run the perl script to summarize results for submission to the dashboard
+  if(VERBOSITY GREATER 1)
+    message("[VERB2]: XYCE_CDASH_GEN = ${XYCE_CDASH_GEN}")
+    message("[VERB2]:   CTEST_SITE = ${CTEST_SITE}")
+    message("[VERB2]:   MYBUILDNAME = $ENV{MYBUILDNAME}")
+    message("[VERB2]:   branch = $ENV{branch}")
+    message("[VERB2]:   regression results file names = ${regFileNames}")
+    message("[VERB2]:  site postfix = ${xyceSitePostFix}")
+    message("[VERB2]:   TESTSET = $ENV{TESTSET}")
+  endif()
+
+  # combine multiple results files into a single file
+  foreach(fname IN LISTS regFileNames)
+
+    # read in the results file and convert it to an XML format suitable
+    # for submission to cdash
+    message("executing custom xyce regression report script, ${XYCE_CDASH_GEN} for ${fname}")
+    execute_process(COMMAND ${XYCE_CDASH_GEN}
+      "--no-submit"
+      ${CTEST_SITE}
+      $ENV{MYBUILDNAME}
+      $ENV{branch}
+      ${fname}
+      $ENV{TESTSET}
+      OUTPUT_VARIABLE submitOut
+      ERROR_VARIABLE submitOut
+      RESULT_VARIABLE xyce_cdash_gen_result)
+
+    if(VERBOSITY GREATER 3)
+      message("[VERB4]: Command was:")
+      message("[VERB4]: ${XYCE_CDASH_GEN} ${CTEST_SITE} $ENV{MYBUILDNAME} $ENV{branch} ${fname} $ENV{TESTSET}")
+      message("[VERB4]: exit status of script ${XYCE_CDASH_GEN}: ${xyce_cdash_gen_result}")
+      message("[VERB4]: screen output from script ${XYCE_CDASH_GEN}: ${submitOut}")
+    endif()
+    if(NOT xyce_cdash_gen_result EQUAL 0)
+      message(FATAL_ERROR "ERROR: Conversion of results to XML failed.")
+    endif()
+
+    # figure out the directory for the dashboard submission and copy the
+    # custom results file into it
+    GETTESTSUBDIR(${CTEST_BINARY_DIRECTORY}/Testing testSubDirName)
+    if(VERBOSITY GREATER 4)
+      message("[VERB5]: Active \"Testing\" subdirectory name: ${testSubDirName}")
+    endif()
+    if(VERBOSITY GREATER 4)
+      message("[VERB5]: Using \"${testSubDirName}\" for test results")
+    endif()
+
+    # this will convert the "BuildStamp" generated and written to the
+    # XML file by the custom xyce perl script to the same generated by
+    # ctest. this will make the configure, build, and test results
+    # show up on the same line in cdash.
+    if(VERBOSITY GREATER_EQUAL 1)
+      message("[VERB1]: Converting Xyce test XML file '${fname}.xml' to ctest format in subdirectory '${testSubDirName}'")
+    endif()
+    CONVERTTESTXML(${fname}.xml
+      ${testSubDirName}
+      $ENV{TESTSET}
+      "Test")
+
+  endforeach()
 endif()
 
 # Call cpack to generate an installer if requested.

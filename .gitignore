@@ -74,3 +74,4 @@ JenkinsScripts
 .ccls-cache
 *.code-workspace
 CMakeUserPresets.json
+compile_commands.json

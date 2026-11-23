@@ -138,6 +138,25 @@ GNU_OpenMPI.cts.generateModules:
     - job: GNU_OpenMPI.cts.buildTestInstallXyce
       artifacts: true
 
+GNU_serial.cts.generateModules:
+  extends:
+    - .generate_modules
+    - .gnu_serial_cts_vars
+  variables:
+    # cts doesn't currently have an xdm module available
+    xdmPre: "#"
+    MyModuleFileName: ${BaseModuleInstallDir}/${Platform}/xyce/${XYCE_INSTALL_STRING}/${CompilerSuite}/serial
+    ModuleHelp: >
+      The Xyce binary, built with the GNU compiler, capable of doing analysis
+      with the radiation models. This modulefile defines the default system paths
+      and environment variables needed to use the current ${XYCE_INSTALL_STRING} version
+      of Xyce with the command:\n   mpirun -np <n> Xyce \[xyce options\]
+  script:
+    - printModuleFile
+  needs:
+    - job: GNU_serial.cts.buildTestInstallXyce
+      artifacts: true
+
 Intel_OpenMPI.cts.generateModules:
   extends:
     - .generate_modules
@@ -155,4 +174,23 @@ Intel_OpenMPI.cts.generateModules:
     - printModuleFile
   needs:
     - job: Intel_OpenMPI.cts.buildTestInstallXyce
+      artifacts: true
+
+Intel_serial.cts.generateModules:
+  extends:
+    - .generate_modules
+    - .intel_serial_cts_vars
+  variables:
+    # cts doesn't currently have an xdm module available
+    xdmPre: "#"
+    MyModuleFileName: ${BaseModuleInstallDir}/${Platform}/xyce/${XYCE_INSTALL_STRING}/${CompilerSuite}/serial
+    ModuleHelp: >
+      The Xyce binary, built with the Intel OneAPI compiler, capable of doing analysis
+      with the radiation models. This modulefile defines the default system paths
+      and environment variables needed to use the current ${XYCE_INSTALL_STRING} version
+      of Xyce with the command:\n   mpirun -np <n> Xyce \[xyce options\]
+  script:
+    - printModuleFile
+  needs:
+    - job: Intel_serial.cts.buildTestInstallXyce
       artifacts: true
