@@ -162,6 +162,15 @@ GNU_OpenMPI.cts.buildTestInstallXyce:
   variables:
     ExcludeTestLabel: "timesensitive"
 
+GNU_serial.cts.buildTestInstallXyce:
+  needs:
+    - job: GNU_serial.cts.buildTPLs
+      artifacts: false
+      optional: true
+  extends:
+    - .build_test_install_xyce
+    - .gnu_serial_cts_vars
+
 Intel_OpenMPI.cts.buildTestInstallXyce:
   needs:
     - job: Intel_OpenMPI.cts.buildTPLs
@@ -172,3 +181,12 @@ Intel_OpenMPI.cts.buildTestInstallXyce:
     - .intel_openmpi_cts_vars
   variables:
     ExcludeTestLabel: "timesensitive"
+
+Intel_serial.cts.buildTestInstallXyce:
+  needs:
+    - job: Intel_serial.cts.buildTPLs
+      artifacts: false
+      optional: true
+  extends:
+    - .build_test_install_xyce
+    - .intel_serial_cts_vars

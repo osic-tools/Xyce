@@ -212,6 +212,14 @@ GNU_OpenMPI.cts.buildTPLs:
     - .build_tpls
     - .gnu_openmpi_cts_vars
 
+GNU_serial.cts.buildTPLs:
+  needs:
+    - job: GNU_serial.cts.cleanup
+      artifacts: false
+  extends:
+    - .build_tpls
+    - .gnu_serial_cts_vars
+
 Intel_OpenMPI.cts.buildTPLs:
   needs:
     - job: Intel_OpenMPI.cts.cleanup
@@ -219,3 +227,11 @@ Intel_OpenMPI.cts.buildTPLs:
   extends:
     - .build_tpls
     - .intel_openmpi_cts_vars
+
+Intel_serial.cts.buildTPLs:
+  needs:
+    - job: Intel_serial.cts.cleanup
+      artifacts: false
+  extends:
+    - .build_tpls
+    - .intel_serial_cts_vars
