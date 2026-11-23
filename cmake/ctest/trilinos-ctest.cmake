@@ -119,9 +119,7 @@ endif()
 # create a list of variables to turn ON for trilinos cmake configuration
 set(TRI_CMAKE_VARS_ON "")
 list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_Fortran")
-list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_Tpetra")
 list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_Amesos")
-list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_Amesos2")
 list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_AztecOO")
 list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_Belos")
 list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_Epetra")
@@ -158,8 +156,6 @@ list(APPEND TRI_CMAKE_VARS_ON "TPL_ENABLE_BLAS")
 list(APPEND TRI_CMAKE_VARS_ON "TPL_ENABLE_LAPACK")
 
 list(APPEND TRI_CMAKE_VARS_ON "Amesos_ENABLE_KLU")
-list(APPEND TRI_CMAKE_VARS_ON "Amesos2_ENABLE_Basker")
-list(APPEND TRI_CMAKE_VARS_ON "Amesos2_ENABLE_KLU2")
 
 # if the NKL library is loaded set things appropriately
 set(TRI_CMAKE_VARS_SET "")
@@ -212,6 +208,8 @@ endif()
 set(TRI_CMAKE_VARS_OFF  "Trilinos_ENABLE_ALL_OPTIONAL_PACKAGES")
 list(APPEND TRI_CMAKE_VARS_OFF "TPL_ENABLE_DLlib")
 list(APPEND TRI_CMAKE_VARS_OFF "Trilinos_ENABLE_ALL_OPTIONAL_PACKAGES")
+list(APPEND TRI_CMAKE_VARS_OFF "Trilinos_ENABLE_Amesos2")
+list(APPEND TRI_CMAKE_VARS_OFF "Trilinos_ENABLE_Tpetra")
 
 if(VERBOSITY GREATER 3)
   message("[VERB]: TRI_CMAKE_VARS_ON = ${TRI_CMAKE_VARS_ON}")

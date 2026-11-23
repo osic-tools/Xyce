@@ -151,7 +151,7 @@ include:
     - cmake --install .
   artifacts:
     paths:
-      - build/trilinos/Testing/Temporary
+      - build/trilinos/Testing
     expire_in: 1 month
   rules:
     - if: '$DO_TPL_BUILDS == "true" && $CI_PIPELINE_SOURCE == "trigger"'
