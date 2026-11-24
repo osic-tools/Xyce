@@ -359,6 +359,7 @@ set(CTEST_NIGHTLY_START_TIME "01:00:00 MDT")
 set(confReturnVal   0)
 set(buildReturnVal  0)
 set(testReturnVal   0)
+set(covReturnVal    0)
 
 # use the "hostname" command as the CTEST_SITE variable, which is used
 # in the "Site" column on the dashboard
@@ -643,9 +644,12 @@ if(USE_CTEST_TESTING)
       NAMES gcov
       REQUIRED)
 
-    ctest_coverage(CAPTURE_CMAKE_ERROR covRetVal)
+    ctest_coverage(
+      RETURN_VALUE covReturnVal
+      CAPTURE_CMAKE_ERROR covCmakeError
+    )
     if(VERBOSITY GREATER 1)
-      message("[VERB1]: ctest_coverage() exited with return value: ${covRetVal}")
+      message("[VERB1]: ctest_coverage() exited with return value: ${covReurnVal}")
     endif()
   endif()
 
@@ -709,7 +713,7 @@ else()
     message("[VERB2]:   MYBUILDNAME = $ENV{MYBUILDNAME}")
     message("[VERB2]:   branch = $ENV{branch}")
     message("[VERB2]:   regression results file names = ${regFileNames}")
-    message("[VERB2]:  site postfix = ${xyceSitePostFix}")
+    message("[VERB2]:   site postfix = ${xyceSitePostFix}")
     message("[VERB2]:   TESTSET = $ENV{TESTSET}")
   endif()
 
@@ -772,6 +776,9 @@ endif()
 
 # submit results to the dashboard
 ctest_submit(PARTS Test)
+if(COVERAGE)
+  ctest_submit(PARTS Coverage)
+endif()
 
 if(XYCE_EXTRA_CDASH_FILES)
   if(VERBOSITY GREATER_EQUAL 1)
@@ -782,12 +789,15 @@ if(XYCE_EXTRA_CDASH_FILES)
 endif()
 
 # exit with error if any of the ctest_*() functions failed
-if (confReturnVal OR buildReturnVal OR testReturnVal)
+if (confReturnVal OR buildReturnVal OR testReturnVal OR covReturnVal)
   if(VERBOSITY GREATER_EQUAL 1)
     message("[VERB1]: return values:")
     message("    confReturnVal: ${confReturnVal}")
     message("    buildReturnVal: ${buildReturnVal}")
     message("    testReturnVal: ${testReturnVal}")
+    if(COVERAGE)
+      message("    covReturnVal: ${covReturnVal}")
+    endif()
   endif()
   message(FATAL_ERROR "There were failures during ctest")
 endif()
