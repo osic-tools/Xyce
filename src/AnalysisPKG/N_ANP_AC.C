@@ -505,6 +505,7 @@ AC::~AC()
 
   if (sensFlag_)
   {
+    Xyce::dout() << "In destructor deleting  dCdp dGdp_ origC_ and origG_" << std::endl;
     delete origB_;
     delete dbdpVecRealPtr;
     delete dbdpVecImagPtr;
@@ -1087,17 +1088,32 @@ bool AC::createLinearSystem_()
 
   if (sensFlag_)
   {
+    // Since this function can be called multiple times in a step analysis 
+    // we need to delte previously allocated vectors.  But the vectors 
+    // dCdp_, dGdp_, origC_ and origG_ are deleted at the end of precomputeDCsensitivities_
+    // when they are no longer needed.
+
+    delete dbdpVecRealPtr;    
+    delete dbdpVecImagPtr;
+    delete dOdxVecRealPtr;
+    delete dOdxVecImagPtr;
+    delete origB_;
+    delete dBdp_;
+    delete dXdp_;
+    delete sensRhs_;
+    delete lambda_;
+    delete dOdXreal_;
+    delete dOdXimag_;
+    delete savedX_;
+    
     dbdpVecRealPtr = linearSystem_.builder().createVector();
     dbdpVecImagPtr = linearSystem_.builder().createVector();
     dOdxVecRealPtr = linearSystem_.builder().createVector();
     dOdxVecImagPtr = linearSystem_.builder().createVector();
-
     dCdp_ = linearSystem_.builder().createMatrix ();
     dGdp_ = linearSystem_.builder().createMatrix ();
-
     origC_ = linearSystem_.builder().createMatrix ();
     origG_ = linearSystem_.builder().createMatrix ();
-
     origB_    = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
     dBdp_     = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
     dXdp_     = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
@@ -1124,10 +1140,18 @@ bool AC::createLinearSystem_()
     }
 
     dBdpVector_.resize(numSensParams_);
-    for (int ii=0;ii<numSensParams_;++ii) { dBdpVector_[ii] = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap); }
+    for (int ii=0;ii<numSensParams_;++ii) 
+    {
+      delete dBdpVector_[ii];
+      dBdpVector_[ii] = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap); 
+    }
 
     dJdpVector_.resize(numSensParams_);
-    for (int ii=0;ii<numSensParams_;++ii) { dJdpVector_[ii] = Xyce::Linear::createBlockMatrix( numBlocks, offset, blockPattern, blockGraph.get(), baseFullGraph); }
+    for (int ii=0;ii<numSensParams_;++ii) 
+    { 
+      delete dJdpVector_[ii]; 
+      dJdpVector_[ii] = Xyce::Linear::createBlockMatrix( numBlocks, offset, blockPattern, blockGraph.get(), baseFullGraph); 
+    }
 
   }
 
@@ -1625,9 +1649,13 @@ bool AC::precomputeDCsensitivities_ ()
   // model parameter sweeps, then this function could be called multiple times, 
   // and then they would be needed throughout the calculation.
   delete dCdp_;
+  dCdp_=NULL;
   delete dGdp_;
+  dGdp_=NULL;
   delete origC_;
+  origC_=NULL;
   delete origG_;
+  origG_=NULL;
 
   return true;
 }
