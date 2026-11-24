@@ -45,7 +45,6 @@ include:
       TESTGROUP="Nightly"
       CM_ARGS=$(printf "%s;" ${cmakeArgsList})
       CM_ARGS=${CM_ARGS%;}    # strip final “;”
-      # Append the matrix‑specific flag (if any)
       ctest -DVERBOSITY=5 -C ${cmakeBuildType} \
         ${EXTRA_CTEST} \
         -DUSE_GITLAB_CI_TESTING=ON \

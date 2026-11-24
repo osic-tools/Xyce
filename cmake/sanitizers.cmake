@@ -10,9 +10,11 @@ macro( setup_sanitizer_interface )
       -fno-sanitize-recover=undefined
       -fsanitize=address,undefined
       -fno-sanitize=vptr
+      -gz=zlib
     )
     set(SANITIZER_LINKER_FLAGS
       -fsanitize=address,undefined
+      -gz=zlib
     )
 
     set(commonOptions
@@ -58,6 +60,8 @@ macro( setup_sanitizer_interface )
     list(JOIN lsanOptions ":" TMP_LSAN)
     list(JOIN ubsanOptions ":" TMP_UBSAN)
 
+    # these are environment variables used when running
+    # tests with a sanitizer builds. 
     set(XYCE_ASAN_OPTIONS "${TMP_COMMON}:${TMP_ASAN}")
     set(XYCE_LSAN_OPTIONS "${TMP_COMMON}:${TMP_LSAN}")
     set(XYCE_UBSAN_OPTIONS "${TMP_COMMON}:${TMP_UBSAN}")
@@ -71,7 +75,7 @@ macro( setup_sanitizer_interface )
 
     message(STATUS "Setting up sanitizer interface")
     add_library(sanitizers INTERFACE)
-    
+
     target_compile_options(sanitizers INTERFACE
       $<$<AND:$<CXX_COMPILER_ID:Clang,GNU>,$<BOOL:${BUILD_WITH_SANITIZERS}>>:${SANITIZER_COMPILER_FLAGS}>
     )
