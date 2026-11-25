@@ -437,7 +437,7 @@ void ReactionNetwork::addReactant(const std::string &name, const std::string &re
   }
   else
   {
-    int speciesNum;
+    int speciesNum=0;
     // now check if we know this reactant
 
     n_i = speciesMap.find(reactant);

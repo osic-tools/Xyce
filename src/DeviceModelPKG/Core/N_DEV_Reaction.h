@@ -434,7 +434,7 @@ ScalarT Reaction::rxnCoefficient(std::vector<ScalarT> &concentrations,
                                  std::vector<ScalarT> &constants)
 {
   
-  ScalarT rxnCoeff;
+  ScalarT rxnCoeff=0.0;
 
   switch(coefficientType)
   {
@@ -462,7 +462,7 @@ ScalarT Reaction::complexCoefficient(std::vector<ScalarT> &concentrations,
 
   //The following is done to jibe with Myers and Wampler for GaAs
 
-  ScalarT localCoeff;
+  ScalarT localCoeff=0.0;
 
   ScalarT ADTEMP = temperature;
 

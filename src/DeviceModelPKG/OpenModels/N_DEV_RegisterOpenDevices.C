@@ -153,12 +153,13 @@ registerOpenDevices(const DeviceCountMap& deviceMap,
 }
 
 void
-registerMutualInductors()
+registerMutualInductors(const DeviceCountMap& deviceMap,
+                    const std::set<int>& levelSet)
 {
-  MutIndLin::registerDevice();
-  MutIndNonLin::registerDevice();
-  MutIndNonLin2::registerDevice();
-  Inductor::registerDevice();
+  MutIndLin::registerDevice(deviceMap, levelSet);
+  MutIndNonLin::registerDevice(deviceMap, levelSet);
+  MutIndNonLin2::registerDevice(deviceMap, levelSet);
+  Inductor::registerDevice(deviceMap, levelSet);
 }
 
 } // namespace Device

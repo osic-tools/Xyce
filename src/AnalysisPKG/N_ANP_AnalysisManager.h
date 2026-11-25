@@ -393,6 +393,13 @@ public:
     return dataStore_;
   }
 
+  const bool isPrimaryAnalysisObjectSet() const
+  {
+    if( primaryAnalysisObject_ == NULL )
+      return false;
+    return true;
+  }
+  
   const AnalysisBase &getAnalysisObject() const
   {
     return *primaryAnalysisObject_;

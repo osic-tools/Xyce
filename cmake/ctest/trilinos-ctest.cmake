@@ -3,7 +3,7 @@
 
 # arguments:
 #   -DVERBOSITY=<0-5>
-#   -DGROUP=<Nightly|OnDemand|Deploy>
+#   -DCDASH_GROUP=<Nightly|OnDemand|Deploy>
 #   -DBUILD_SHARED=<ON|OFF>
 #   -DBUILD_WITH_MPI=<ON|OFF>
 #   -DBUILD_DIR=<subdirectory in which to actually build trilinos>
@@ -12,40 +12,40 @@
 #   -DSITE_APPEND=<string to append to the site variable, "TrilinosDev" for example>
 #   -DOSX_TOOLKIT_VERSION=<toolkit version (see Xyce root CMakeLists.txt for value)>
 
+cmake_minimum_required(VERSION 3.23)
+
 if(NOT VERBOSITY)
   set(VERBOSITY 0)
 endif()
 
-cmake_minimum_required(VERSION 3.23)
-
-if(NOT DEFINED GROUP)
-  set(GROUP "Nightly")
+if(NOT CDASH_GROUP)
+  set(CDASH_GROUP "Nightly")
 endif()
 
 # you need this to match the one you'll be using when building xyce so
 # if pass it in if it's not the default as set below
-if(NOT DEFINED OSX_TOOLKIT_VERSION)
+if(NOT OSX_TOOLKIT_VERSION)
   set(OSX_TOOLKIT_VERSION "12.5")
 endif()
 
-if(NOT DEFINED CTEST_PROJECT_NAME)
+if(NOT CTEST_PROJECT_NAME)
   # default if not defined via command line argument
   set(CTEST_PROJECT_NAME "Xyce")
 endif()
 
 set(CTEST_DROP_METHOD "https")
 
-if(NOT DEFINED CTEST_DROP_SITE)
+if(NOT CTEST_DROP_SITE)
   # default if not defined via command line argument
   set(CTEST_DROP_SITE "ramses-cdash.sandia.gov")
 endif()
 
 set(CTEST_DROP_LOCATION "/submit.php?project=${CTEST_PROJECT_NAME}")
 
-if(NOT DEFINED BUILD_DIR)
+if(NOT BUILD_DIR)
   message(FATAL_ERROR "ERROR: Must pass in correct \"-DBUILD_DIR=<directory name>\"")
 endif()
-if(NOT DEFINED BUILD_NAME)
+if(NOT BUILD_NAME)
   message(FATAL_ERROR "ERROR: Must pass in \"-DBUILD_NAME=<dashboard build name>\"")
 endif()
 
@@ -54,12 +54,14 @@ if(VERBOSITY GREATER 1)
   message("[VERB]: CTEST_BUILD_NAME: ${CTEST_BUILD_NAME}")
 endif()
 
-# default is to build without MPI
+# default is to build without MPI. use "NOT DEFINED" so that an
+# explicitly passed false value (e.g. OFF) is not overwritten.
 if(NOT DEFINED BUILD_WITH_MPI)
-  set(BUILD_WITH_MPI "NO")
+  set(BUILD_WITH_MPI "OFF")
 endif()
 
-# default is to build shared libraries
+# default is to build shared libraries. use "NOT DEFINED" so that
+# -DBUILD_SHARED=OFF is honored rather than reset to ON.
 if(NOT DEFINED BUILD_SHARED)
   set(BUILD_SHARED "ON")
 endif()
@@ -78,27 +80,34 @@ execute_process(COMMAND "${HNAME}"
   OUTPUT_VARIABLE CTEST_SITE
   OUTPUT_STRIP_TRAILING_WHITESPACE)
 
-# make the hostname generic for all ascic[0-9]* platforms
-if(${CTEST_SITE} MATCHES "^ascic[0-9]*")
+# make the hostname generic for all ascic and cee-build platforms
+if("${CTEST_SITE}" MATCHES "^ascic[0-9]+")
   set(CTEST_SITE "ascic")
-elseif(${CTEST_SITE} MATCHES "cee-build[0-9]*")
+elseif("${CTEST_SITE}" MATCHES "^cee-build[0-9]+")
   set(CTEST_SITE "cee-build")
 endif()
 
 if(VERBOSITY GREATER 4)
   message("[VERB5]: ENV{SNLSYSTEM} = $ENV{SNLSYSTEM}")
 endif()
-if($ENV{SNLSYSTEM} MATCHES "^cts*")
+if("$ENV{SNLSYSTEM}" MATCHES "^cts[12]")
   set(CTEST_SITE "cts")
 endif()
 
+# setting SITE_APPEND to an empty string is valid
 if(NOT DEFINED SITE_APPEND)
   set(CTEST_SITE "${CTEST_SITE} TrilinosDev")
 else()
   set(CTEST_SITE "${CTEST_SITE} ${SITE_APPEND}")
 endif()
+
+# strip whitespace since that will/can lead to duplicate
+# lines on the dashboard, one correct line and one blank
+# line
+string(STRIP "${CTEST_SITE}" CTEST_SITE)
+
 if(VERBOSITY GREATER 0)
-  message("[VERB]: CTEST_SITE = ${CTEST_SITE}")
+  message("[VERB]: CTEST_SITE = \"${CTEST_SITE}\"")
 endif()
 
 # The following sets variables as required for the trilinos cmake
@@ -108,13 +117,12 @@ endif()
 # include them via the command line like "-DVAR_NAME=OFF". They are
 # set in this manner, one by one, in order to faclitate ease of adding
 # or removing as necessary.
+set(TRI_CMAKE_VARS_ON "")
+set(TRI_CMAKE_VARS_OFF "")
 
 # create a list of variables to turn ON for trilinos cmake configuration
-set(TRI_CMAKE_VARS_ON "")
 list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_Fortran")
-list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_Tpetra")
 list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_Amesos")
-list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_Amesos2")
 list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_AztecOO")
 list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_Belos")
 list(APPEND TRI_CMAKE_VARS_ON "Trilinos_ENABLE_Epetra")
@@ -140,19 +148,17 @@ list(APPEND TRI_CMAKE_VARS_ON "NOX_ENABLE_AztecOO")
 list(APPEND TRI_CMAKE_VARS_ON "NOX_ENABLE_Epetra")
 list(APPEND TRI_CMAKE_VARS_ON "NOX_ENABLE_Ifpack")
 
-list(APPEND TRI_CMAKE_VARS_ON "Epetra_ENABLE_MPI")
+if(NOT BUILD_WITH_MPI)
+  list(APPEND TRI_CMAKE_VARS_OFF "Epetra_ENABLE_MPI")
+else()
+  list(APPEND TRI_CMAKE_VARS_ON "Epetra_ENABLE_MPI")
+endif()
 
 list(APPEND TRI_CMAKE_VARS_ON "EpetraExt_BUILD_BTF")
 list(APPEND TRI_CMAKE_VARS_ON "EpetraExt_BUILD_EXPERIMENTAL")
 list(APPEND TRI_CMAKE_VARS_ON "EpetraExt_BUILD_GRAPH_REORDERINGS")
 
-list(APPEND TRI_CMAKE_VARS_ON "TPL_ENABLE_AMD")
-list(APPEND TRI_CMAKE_VARS_ON "TPL_ENABLE_BLAS")
-list(APPEND TRI_CMAKE_VARS_ON "TPL_ENABLE_LAPACK")
-
 list(APPEND TRI_CMAKE_VARS_ON "Amesos_ENABLE_KLU")
-list(APPEND TRI_CMAKE_VARS_ON "Amesos2_ENABLE_Basker")
-list(APPEND TRI_CMAKE_VARS_ON "Amesos2_ENABLE_KLU2")
 
 # if the NKL library is loaded set things appropriately
 set(TRI_CMAKE_VARS_SET "")
@@ -185,10 +191,11 @@ if(DEFINED ENV{MKLROOT})
         message(WARNING "WARNING: Using an unknown version of MKL. Trying to use it anyway...")
       endif()
 
-      # have to explicitly add this since cmake doesn't allow a list within a list. note
-      # that xyce segfaulted for a lot of test with the 64-bit integer version of 
+      # note that xyce segfaulted for a lot of test with the 64-bit integer version of 
       # libmkl_intel_ilp64 so it was reverted to the 64-bit library using 32-bit integers.
-      list(APPEND TRI_CMAKE_VAR_EXPLICIT "\"-DMKL_LIBRARY_NAMES=mkl_intel_lp64;mkl_sequential;mkl_core\"")
+
+      # have to explicitly set this since cmake doesn't allow a list within a list. 
+      set(TRI_CMAKE_VAR_EXPLICIT "\"-DMKL_LIBRARY_NAMES=mkl_intel_lp64;mkl_sequential;mkl_core\"")
 
       list(APPEND TRI_CMAKE_VARS_SET "BLAS_LIBRARY_NAMES=mkl_intel_lp64")
       list(APPEND TRI_CMAKE_VARS_SET "BLAS_LIBRARY_DIRS=$ENV{MKLROOT}/lib")
@@ -202,9 +209,10 @@ if(DEFINED ENV{MKLROOT})
 endif()
 
 # create a list of variables to turn OFF for trilinos cmake configuration
-set(TRI_CMAKE_VARS_OFF  "Trilinos_ENABLE_ALL_OPTIONAL_PACKAGES")
-list(APPEND TRI_CMAKE_VARS_OFF "TPL_ENABLE_DLlib")
 list(APPEND TRI_CMAKE_VARS_OFF "Trilinos_ENABLE_ALL_OPTIONAL_PACKAGES")
+list(APPEND TRI_CMAKE_VARS_OFF "TPL_ENABLE_DLlib")
+list(APPEND TRI_CMAKE_VARS_OFF "Trilinos_ENABLE_Amesos2")
+list(APPEND TRI_CMAKE_VARS_OFF "Trilinos_ENABLE_Tpetra")
 
 if(VERBOSITY GREATER 3)
   message("[VERB]: TRI_CMAKE_VARS_ON = ${TRI_CMAKE_VARS_ON}")
@@ -251,19 +259,15 @@ set(CTEST_CMAKE_GENERATOR "Ninja")
 SET(CMAKE_MODULE_PATH
   "$ENV{WORKSPACE}/Trilinos/cmake/tribits/core/utils")
 
-ctest_start(Nightly GROUP ${GROUP})
+ctest_start(Nightly GROUP ${CDASH_GROUP})
 ctest_configure(RETURN_VALUE ConfRetVal)
 ctest_submit(PARTS Configure)
 if(NOT ConfRetVal EQUAL 0)
   message(FATAL_ERROR "Return value of configuration step: ${ConfRetVal}")
 endif()
 
-# skip build if configuration failed but continue so that results
-# are submitted
 ctest_build(RETURN_VALUE BuildRetVal)
 ctest_submit(PARTS Build)
 if(NOT BuildRetVal EQUAL 0)
   message(FATAL_ERROR "Return value of build step: ${BuildRetVal}")
 endif()
-
-ctest_submit(RETRY_COUNT 10 RETRY_DELAY 30)

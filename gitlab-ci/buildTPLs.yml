@@ -139,7 +139,8 @@ include:
       # generate a concise version of trilinos for reporting
       export WORKSPACE="${CI_PROJECT_DIR}"
       shortTriVer=$(echo "${TRILINOS_VERSION}"|sed 's/trilinos-release-//'|sed 's/-/./g')
-      ctest -DVERBOSITY=5 -DGROUP="Deploy" \
+      ctest -DVERBOSITY=5 \
+        -DCDASH_GROUP="Nightly" \
         -DBUILD_SHARED="${buildShared}" \
         -DBUILD_WITH_MPI="${BuildWithMPI}" \
         -DBUILD_NAME="Trilinos/${shortTriVer}/${optStr}/${libTypeStr}-${archFullName}" \
@@ -150,7 +151,7 @@ include:
     - cmake --install .
   artifacts:
     paths:
-      - build/trilinos/Testing/Temporary
+      - build/trilinos/Testing
     expire_in: 1 month
   rules:
     - if: '$DO_TPL_BUILDS == "true" && $CI_PIPELINE_SOURCE == "trigger"'

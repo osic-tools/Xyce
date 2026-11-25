@@ -2020,12 +2020,19 @@ Device *Traits::factory(const Configuration &configuration, const FactoryBlock &
   return new DeviceMaster<Traits>(configuration, factory_block, factory_block.solverState_, factory_block.deviceOptions_);
 }
 
-void registerDevice()
+void registerDevice(const DeviceCountMap& deviceMap, const std::set<int>& levelSet)
 {
-  Config<Traits>::addConfiguration()
-    .registerDevice("min", 2)
-    .registerModelType("min", 2)
-    .registerModelType("core", 2);
+  static bool initialized = false;
+
+  if (!initialized && (deviceMap.empty() || (deviceMap.find("MIN")!=deviceMap.end() && (levelSet.find(2)!=levelSet.end()))))
+  {
+    initialized = true;
+    MutIndNonLin::registerDevice();
+    Config<Traits>::addConfiguration()
+      .registerDevice("min", 2)
+      .registerModelType("min", 2)
+      .registerModelType("core", 2);
+  }
 }
 
 } // namespace MutIndNonLin2

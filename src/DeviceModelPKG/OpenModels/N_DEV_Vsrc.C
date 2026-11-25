@@ -1482,12 +1482,13 @@ Traits::factory(const Configuration &configuration, const FactoryBlock &factory_
 void
 registerDevice(const DeviceCountMap& deviceMap, const std::set<int>& levelSet)
 {
-  if (deviceMap.empty() || (deviceMap.find("V")!=deviceMap.end())  || (deviceMap.find("P")!=deviceMap.end() ) )
+  static bool initialized = false;
+  if (!initialized && (deviceMap.empty() || (deviceMap.find("V")!=deviceMap.end()) || (deviceMap.find("P")!=deviceMap.end())) )
   {
+    initialized = true;
     Config<Traits>::addConfiguration()
       .registerDevice("v", 1)
       .registerDevice("p", 1);
-
   }
 }
 

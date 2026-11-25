@@ -199,7 +199,7 @@ double MaterialSupport::get_DOS_EffectiveMassN (const std::string & material)
 {
   ExtendedString mater = material;
   mater.toLower();
-  double mass;
+  double mass=0.0;
 
   if (mater == "si")
   {
@@ -422,7 +422,7 @@ double MaterialSupport::getRelPerm (const std::string & material)
   ExtendedString mater = material;
   mater.toLower();
 
-  double perm;
+  double perm=0.0;
   if (mater == "si")
   {
     perm = 11.8;

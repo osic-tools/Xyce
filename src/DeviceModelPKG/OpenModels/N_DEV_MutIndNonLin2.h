@@ -371,7 +371,7 @@ private:
   bool useRKIntegrationGiven;
 };
 
-void registerDevice();
+void registerDevice(const DeviceCountMap& deviceMap, const std::set<int>& levelSet);
 
 } // namespace MutIndNonLin2
 } // namespace Device

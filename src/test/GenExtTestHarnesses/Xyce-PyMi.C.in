@@ -43,6 +43,11 @@
 #include <iostream>
 #include <fstream>
 #include <iomanip>
+#include <optional>
+#include <string>
+#include <vector>
+
+#include <Kokkos_Core.hpp>
 
 #include <nanobind/nanobind.h>
 #include <nanobind/stl/string.h>
@@ -706,6 +711,22 @@ public:
 int main(int argc, char **argv)
 {
 
+  // split --kokkos-* options from the command line: Xyce rejects options it
+  // does not recognize, and Kokkos is initialized after Xyce (and MPI) below
+  std::vector<char*> xyce_args, kokkos_args;
+  for (int i = 0; i < argc; ++i)
+  {
+    if (i > 0 && std::string(argv[i]).rfind("--kokkos-", 0) == 0)
+      kokkos_args.push_back(argv[i]);
+    else
+      xyce_args.push_back(argv[i]);
+  }
+  kokkos_args.insert(kokkos_args.begin(), argv[0]);
+  int xyce_argc = (int)xyce_args.size();
+  int kokkos_argc = (int)kokkos_args.size();
+  xyce_args.push_back(nullptr);
+  kokkos_args.push_back(nullptr);
+
   // register the embedded XyceObjects module, then begin Python interpreter
   if (PyImport_AppendInittab("XyceObjects", &PyInit_XyceObjects) == -1) {
     fprintf(stderr, "Fatal: could not register the 'XyceObjects' built-in module\n");
@@ -720,9 +741,15 @@ int main(int argc, char **argv)
   Xyce::Circuit::GenCouplingSimulator xyce;
 
   // Now we pass our command line arguments into Xyce's first initialization step
-  run_status=xyce.initializeEarly(argc,argv);
+  run_status=xyce.initializeEarly(xyce_argc,xyce_args.data());
   if (run_status==Xyce::Circuit::Simulator::ERROR) exit(1);
   if (run_status==Xyce::Circuit::Simulator::DONE) exit(0);
+
+  // Kokkos must outlive the Python interpreter: Python-held Kokkos objects
+  // are only freed during Py_Finalize. It is initialized after initializeEarly
+  // so that Xyce has already initialized MPI.
+  std::optional<Kokkos::ScopeGuard> kokkos_guard;
+  kokkos_guard.emplace(kokkos_argc, kokkos_args.data());
 
   // We now must query Xyce for any general external devices present in the
   // netlist we just parsed.
@@ -941,5 +968,7 @@ int main(int argc, char **argv)
   }
 
   Py_Finalize();
+  // finalize Kokkos only after the interpreter has released its Kokkos objects
+  kokkos_guard.reset();
   exit ((run_status==Xyce::Circuit::Simulator::ERROR)?1:0);
 }

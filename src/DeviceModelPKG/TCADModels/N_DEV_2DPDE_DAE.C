@@ -336,7 +336,7 @@ bool Instance::loadDAEQDDFormulation ()
 //-----------------------------------------------------------------------------
 bool Instance::loadDAEdFdx ()
 {
-  bool bsuccess;
+  bool bsuccess=true;
 
   if ((getSolverState().dcopFlag) && getSolverState().doubleDCOPStep == 0)
   {
@@ -482,7 +482,7 @@ bool Instance::loadDAEdFdxExtractedConductance ()
 //-----------------------------------------------------------------------------
 bool Instance::loadDAEdQdx ()
 {
-  bool bsuccess;
+  bool bsuccess=true;
 
   if ((getSolverState().dcopFlag) && getSolverState().doubleDCOPStep == 0)
   {

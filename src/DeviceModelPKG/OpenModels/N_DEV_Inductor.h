@@ -356,7 +356,8 @@ public:
   InstanceVector      nonlinearInstances_;         ///< List of owned nonlinear inductor instances
 };
 
-void registerDevice();
+void registerDevice(const DeviceCountMap& deviceMap = DeviceCountMap(),
+                    const std::set<int>& levelSet = std::set<int>());
 
 } // namespace Inductor
 } // namespace Device

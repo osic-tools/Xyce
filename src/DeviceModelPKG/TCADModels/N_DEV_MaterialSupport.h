@@ -381,10 +381,10 @@ ScalarT calcAroraMob (MobInfo<ScalarT> & min)
   ExtendedString mater = min.materialName;
   mater.toLower();
   ScalarT mobil=0.0;
-  double mun1_aro, mup1_aro, mun2_aro, mup2_aro, an_arora, ap_arora;
-  double cn_arora, cp_arora, exn1_aro, exp1_aro, exn2_aro, exp2_aro;
-  double exn3_aro, exp3_aro, exn4_aro, exp4_aro;
-  double alphan, alphap;
+  double mun1_aro=0.0, mup1_aro=0.0, mun2_aro=0.0, mup2_aro=0.0, an_arora=0.0, ap_arora=0.0;
+  double cn_arora=0.0, cp_arora=0.0, exn1_aro=0.0, exp1_aro=0.0, exn2_aro=0.0, exp2_aro=0.0;
+  double exn3_aro=0.0, exp3_aro=0.0, exn4_aro=0.0, exp4_aro=0.0;
+  double alphan=0.0, alphap=0.0;
 
   if(mater=="si") // silicon
   {
@@ -511,9 +511,9 @@ ScalarT calcCarrierMobOld (MobInfo<ScalarT> & min)
   mater.toLower();
   ScalarT mobil=0.0;
 
-  double Al, Bl, Ai, Bi;
-  ScalarT  mul, mui;
-  ScalarT muc, X;
+  double Al=0.0, Bl=0.0, Ai=0.0, Bi=0.0;
+  ScalarT  mul=0.0, mui=0.0;
+  ScalarT muc=0.0, X=0.0;
 
   if(mater=="si") // silicon
   {
@@ -613,10 +613,10 @@ ScalarT calcCarrierMobNew (MobInfo<ScalarT> & min)
   mater.toLower();
   ScalarT mobil=0.0;
 
-  double a_ccs, b_ccs, a_lic, b_lic, c_lic;
-  double ex_lic, mun0_lat, exn_lat;
-  double an_iis, bn_iis, mup0_lat, exp_lat;
-  double ap_iis, bp_iis;
+  double a_ccs=0.0, b_ccs=0.0, a_lic=0.0, b_lic=0.0, c_lic=0.0;
+  double ex_lic=0.0, mun0_lat=0.0, exn_lat=0.0;
+  double an_iis=0.0, bn_iis=0.0, mup0_lat=0.0, exp_lat=0.0;
+  double ap_iis=0.0, bp_iis=0.0;
 
   if(mater=="si") // silicon
   {
@@ -1098,8 +1098,8 @@ ScalarT calcPhilipsMob (MobInfo<ScalarT> & min)
   mater.toLower();
   ScalarT mobil=0.0;
 
-  double mmnn_um, mmxn_um, nrfn_um, alpn_um, tetn_um, nrfd_um, crfd_um;
-  double mmnp_um, mmxp_um, nrfp_um, alpp_um, tetp_um, nrfa_um, crfa_um;
+  double mmnn_um=0.0, mmxn_um=0.0, nrfn_um=0.0, alpn_um=0.0, tetn_um=0.0, nrfd_um=0.0, crfd_um=0.0;
+  double mmnp_um=0.0, mmxp_um=0.0, nrfp_um=0.0, alpp_um=0.0, tetp_um=0.0, nrfa_um=0.0, crfa_um=0.0;
 
   if(mater=="si")
   {
@@ -1292,8 +1292,8 @@ ScalarT calcIIIVMob (MobInfo<ScalarT> & min)
   mater.toLower();
   ScalarT mobil=0.0;
 
-  double hole0FieldMob,electron0FieldMob;
-  double fieldSat,electronVSat,holeVSat;
+  double hole0FieldMob=0.0,electron0FieldMob=0.0;
+  double fieldSat=0.0,electronVSat,holeVSat=0.0;
 
   if(mater=="si")
   {
@@ -1394,8 +1394,8 @@ void applyHighFieldMobilityModel
   ExtendedString mater = min.materialName;
   mater.toLower();
 
-  double vsatn, betan, eon, vsatp, betan_ha, betap, eop, betap_ha, vsn_x1, vsn_x2;
-  double en_x1, en_x2;
+  double vsatn=0.0, betan=0.0, eon=0.0, vsatp=0.0, betan_ha=0.0, betap=0.0, eop=0.0, betap_ha=0.0, vsn_x1=0.0, vsn_x2=0.0;
+  double en_x1=0.0, en_x2=0.0;
 
   if(mater=="si")
   {

@@ -293,7 +293,7 @@ bool Instance::loadDAEQExtractedConductance ()
 //-----------------------------------------------------------------------------
 bool Instance::loadDAEdFdx ()
 {
-  bool bsuccess;
+  bool bsuccess=true;
 
   if ((getSolverState().dcopFlag) && getSolverState().doubleDCOPStep == 0)
   {
@@ -411,7 +411,7 @@ bool Instance::loadDAEdFdxExtractedConductance ()
 //-----------------------------------------------------------------------------
 bool Instance::loadDAEdQdx ()
 {
-  bool bsuccess;
+  bool bsuccess=true;
   Linear::Matrix & dQdxMat = *(extData.dQdxMatrixPtr);
 
   if ((getSolverState().dcopFlag) && getSolverState().doubleDCOPStep == 0)

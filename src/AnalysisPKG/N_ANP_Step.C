@@ -346,19 +346,23 @@ public:
   ///
   Step *create() const
   {
+    if(!analysisManager_.isPrimaryAnalysisObjectSet())
+    {
+      return NULL;
+    }
+    
     Step *step = new Step(analysisManager_, loader_, analysisManager_.getAnalysisObject());
-
+    
     for (std::vector<Util::OptionBlock>::const_iterator it = stepSweepAnalysisOptionBlock_.begin(), end = stepSweepAnalysisOptionBlock_.end(); it != end; ++it)
     {
       step->setAnalysisParams(*it);
     }
-
+    
     for (std::vector<Util::OptionBlock>::const_iterator it = dataOptionBlockVec_.begin(), end = dataOptionBlockVec_.end(); it != end; ++it)
     {
       step->setDataStatements(*it);
     }
-
-
+    
     return step;
   }
 
