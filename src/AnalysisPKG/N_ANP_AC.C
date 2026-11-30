@@ -442,6 +442,7 @@ AC::AC(
     dOdxVecImagPtr(0),
     dCdp_(0),
     dGdp_(0),
+    origB_(0),
     origC_(0),
     origG_(0),
     dBdp_(0),
