@@ -72,7 +72,7 @@ include:
       cmake --install .
     - |
       cd ${CI_PROJECT_DIR}/adct-cxx
-      git checkout -f ${ADCT_VERSION} || (echo "Failed to checkout ADMS version ${ADCT_VERSION}";exit 1)
+      git checkout -f ${ADCT_VERSION} || (echo "Failed to checkout ADCT version ${ADCT_VERSION}";exit 1)
       git pull || true # if ADCT_VERSION is a tag this will fail, so ignore
       mkdir -p ${CI_PROJECT_DIR}/build/adc
       cd ${CI_PROJECT_DIR}/build/adc
@@ -99,13 +99,13 @@ include:
     #########################################################################
     # build SuiteSparse
     - cd ${CI_PROJECT_DIR}/SuiteSparse
-    - git checkout ${SuiteSparseVersion} || (echo "Failed to checkout SuiteSparse version ${SuiteSparseVersion}";exit 1)
+    - git checkout ${SUITESPARSE_VERSION} || (echo "Failed to checkout SuiteSparse version ${SUITESPARSE_VERSION}";exit 1)
     # build ss_cfg component of SuiteSparse
     - mkdir -p ${CI_PROJECT_DIR}/build/ss
     - cd ${CI_PROJECT_DIR}/build/ss
     - |
       cmake -GNinja \
-        -DBLA_STATIC="${buildShared}" \
+        -DBLA_STATIC="$([ "${buildShared}" = "ON" ] && echo "OFF" || echo "ON")" \
         -DBLA_VENDOR="Intel10_64lp_seq" \
         -DCMAKE_BUILD_TYPE=${cmakeBuildType} \
         -DSUITESPARSE_USE_OPENMP="${BuildWithMPI}" \
@@ -115,7 +115,7 @@ include:
         -DCMAKE_INSTALL_PREFIX="${ssInstallDir}/${optStr}/${libTypeStr}" \
         -DCMAKE_POSITION_INDEPENDENT_CODE="ON" \
         -DBUILD_SHARED_LIBS="${buildShared}" \
-        -DBUILD_STATIC_LIBS="$([ "buildShared" = "ON" ] && echo "OFF" || echo "ON")" \
+        -DBUILD_STATIC_LIBS="$([ "${buildShared}" = "ON" ] && echo "OFF" || echo "ON")" \
         -DSUITESPARSE_ENABLE_PROJECTS="suitesparse_config;amd" \
         "${CI_PROJECT_DIR}/SuiteSparse"
     - cmake --build .
@@ -141,6 +141,7 @@ include:
       shortTriVer=$(echo "${TRILINOS_VERSION}"|sed 's/trilinos-release-//'|sed 's/-/./g')
       ctest -DVERBOSITY=5 \
         -DCDASH_GROUP="Nightly" \
+        -DCTEST_PROJECT_NAME="${CTEST_PROJECT_NAME}" \
         -DBUILD_SHARED="${buildShared}" \
         -DBUILD_WITH_MPI="${BuildWithMPI}" \
         -DBUILD_NAME="Trilinos/${shortTriVer}/${optStr}/${libTypeStr}-${archFullName}" \

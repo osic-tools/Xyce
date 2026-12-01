@@ -144,7 +144,7 @@ variables:
   # This helps a lot when debugging pipelines
   CI_DEBUG_TRACE: $[[ inputs.gitlabCITrace ]]
 
-  HPC_ROOT_FILESYSTEM: "rlfs01"
+  CTEST_PROJECT_NAME: "Xyce"
 
   CommonModules: "
     aue/git
@@ -183,7 +183,7 @@ trigger_pipeline:
     # XYCE_JENKINS_PIPELINE_TRIGGER_TOKEN is a variable
     # defined via the cee-gitlab UI and will be masked
     - |
-      curl --request POST \
+      curl --fail --request POST \
         --form token=${XYCE_JENKINS_PIPELINE_TRIGGER_TOKEN} \
         --form ref=${CI_COMMIT_BRANCH} \
         \
@@ -210,6 +210,8 @@ trigger_pipeline:
         --form "variables[HPC_ROOT_FILESYSTEM]=$[[ inputs.HPCRootFilesystem ]]" \
         --form "variables[CEE_ROOT_FILESYSTEM]=$[[ inputs.CEERootFilesystem ]]" \
         --form "variables[CI_DEBUG_TRACE]=$[[ inputs.gitlabCITrace ]]" \
+        \
+        --form "variables[CTEST_PROJECT_NAME]=${CTEST_PROJECT_NAME}" \
         \
         "https://cee-gitlab.sandia.gov/api/v4/projects/${CI_PROJECT_ID}/trigger/pipeline"
   rules:
