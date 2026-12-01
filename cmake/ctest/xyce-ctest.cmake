@@ -495,9 +495,6 @@ endif()
 if(NOT CTEST_PROJECT_NAME)
   set(CTEST_PROJECT_NAME "Xyce")
 endif()
-if("$ENV{branch}" MATCHES "^release.*")
-  set(CTEST_PROJECT_NAME "Xyce_QA")
-endif()
 
 set(CTEST_DROP_METHOD "https")
 
