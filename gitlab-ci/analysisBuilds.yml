@@ -64,7 +64,7 @@ analysis:
       # ────── Sanitizer build ──────
       - BUILD_KIND: "sanitize"
         BUILD_SUFFIX: "Sanitizer-$archFullName"
-        EXTRA_CTEST: "-DBUILD_WITH_SANITIZERS=ON"
+        EXTRA_CTEST: "-DBUILD_WITH_SANITIZERS=ON -DEXCLUDE_TESTS_WITH_LABEL=timesensitive"
         MYBUILDNAME: "Sanitizer-$archFullName"
       # ────── Coverage build ──────
       - BUILD_KIND: "coverage"
