@@ -25,7 +25,14 @@
      SON and SRN refer to our legacy open- and restricted-network Bugzilla system, and Gitlab refers to issues in our gitlab repositories.  } \\ \hline
      \rowcolor{XyceDarkBlue} \color{white}\textbf{Defect} & \color{white}\textbf{Description} \\ \hline
      \endhead
+
+\textbf{Xyce Project Backlog/1100}: Fix memory lean in AC::createLinearSystem\_()
+  &  When called multiple times in a step analysis, this function would create unused versions of 
+  vectors for calculations.  The additional allocation did not effect accuracy of the results 
+  but were leaked memory that was not freed.  This issue has been fixed. 
+  \\\hline
   
+    
 \textbf{Xyce Project Backlog/xxx}: Description
   &  Details
   \\\hline
