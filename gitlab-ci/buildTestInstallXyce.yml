@@ -57,6 +57,7 @@ include:
           --output-junit "${CI_PROJECT_DIR}/${JUnitResultsFile}"
           -DCDASH_GROUP="Nightly"
           -DVERBOSITY=5
+          -DCTEST_PROJECT_NAME="${CTEST_PROJECT_NAME}"
           -C ${cmakeBuildType}
           -DUSE_GITLAB_CI_TESTING=ON
           -DEXCLUDE_TESTS_WITH_LABEL="${ExcludeTestLabel}"

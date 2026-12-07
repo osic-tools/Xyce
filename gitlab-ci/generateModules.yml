@@ -9,6 +9,7 @@ include:
   variables:
     xdmPre: ""
     GIT_STRATEGY: none
+    optStr: "opt"
   stage: generateModules
   before_script:
     - echo "USER = ${USER}"
@@ -44,12 +45,12 @@ include:
         printf "module add ${CommonModules} ${MyModules}\n" >> ${MyModuleFileName}
         printf "\n" >> ${MyModuleFileName}
         printf "prepend-path PATH ${xyceInstallDir}/bin\n" >> ${MyModuleFileName}
-        printf "prepend-path PATH ${admsInstallDir}/bin\n" >> ${MyModuleFileName}
+        printf "prepend-path PATH ${admsInstallDir}/${optStr}/bin\n" >> ${MyModuleFileName}
         printf "\n" >> ${MyModuleFileName}
         printf "%smodule load xyce/xdm-dev" "${xdmPre}" >> ${MyModuleFileName}
       }
   rules:
-    - if: '$DO_MODULE_GENERATION == "true" && $CI_PIPELINE_SOURCE == "trigger"'
+    - if: '$DO_MODULE_GENERATION == "true" && $DO_XYCE_BUILDS == "true" && $CI_PIPELINE_SOURCE == "trigger"'
 
 GNU_serial.generateModules:
   extends:
@@ -150,7 +151,7 @@ GNU_serial.cts.generateModules:
       The Xyce binary, built with the GNU compiler, capable of doing analysis
       with the radiation models. This modulefile defines the default system paths
       and environment variables needed to use the current ${XYCE_INSTALL_STRING} version
-      of Xyce with the command:\n   mpirun -np <n> Xyce \[xyce options\]
+      of Xyce with the command:\n   Xyce \[xyce options\]
   script:
     - printModuleFile
   needs:
@@ -188,7 +189,7 @@ Intel_serial.cts.generateModules:
       The Xyce binary, built with the Intel OneAPI compiler, capable of doing analysis
       with the radiation models. This modulefile defines the default system paths
       and environment variables needed to use the current ${XYCE_INSTALL_STRING} version
-      of Xyce with the command:\n   mpirun -np <n> Xyce \[xyce options\]
+      of Xyce with the command:\n   Xyce \[xyce options\]
   script:
     - printModuleFile
   needs:

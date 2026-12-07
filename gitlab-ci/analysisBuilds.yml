@@ -52,7 +52,7 @@ include:
         -DCMAKE_ARGS_LIST="${CM_ARGS}" \
         -S ${CI_PROJECT_DIR}/cmake/ctest/xyce-ctest.cmake
   rules:
-    - if: '$DO_XYCE_ANALYSIS_BUILDTEST == "true" && $CI_PIPELINE_SOURCE == "trigger"'
+    - if: '$DO_XYCE_ANALYSIS_BUILDTEST == "true" && $DO_XYCE_BUILDS != "true" && $CI_PIPELINE_SOURCE == "trigger"'
 
 # -----------------------------------------------------------------
 # Matrix job – one instance for each analysis flavour
@@ -64,7 +64,7 @@ analysis:
       # ────── Sanitizer build ──────
       - BUILD_KIND: "sanitize"
         BUILD_SUFFIX: "Sanitizer-$archFullName"
-        EXTRA_CTEST: "-DBUILD_WITH_SANITIZERS=ON"
+        EXTRA_CTEST: "-DBUILD_WITH_SANITIZERS=ON -DEXCLUDE_TESTS_WITH_LABEL=timesensitive"
         MYBUILDNAME: "Sanitizer-$archFullName"
       # ────── Coverage build ──────
       - BUILD_KIND: "coverage"

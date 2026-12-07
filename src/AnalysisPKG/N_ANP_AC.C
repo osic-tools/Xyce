@@ -442,6 +442,7 @@ AC::AC(
     dOdxVecImagPtr(0),
     dCdp_(0),
     dGdp_(0),
+    origB_(0),
     origC_(0),
     origG_(0),
     dBdp_(0),
@@ -1087,25 +1088,73 @@ bool AC::createLinearSystem_()
 
   if (sensFlag_)
   {
-    dbdpVecRealPtr = linearSystem_.builder().createVector();
-    dbdpVecImagPtr = linearSystem_.builder().createVector();
-    dOdxVecRealPtr = linearSystem_.builder().createVector();
-    dOdxVecImagPtr = linearSystem_.builder().createVector();
+    if(dbdpVecRealPtr==NULL) 
+    {
+      dbdpVecRealPtr = linearSystem_.builder().createVector();
+    }
+    if(dbdpVecImagPtr==NULL)
+    {
+      dbdpVecImagPtr = linearSystem_.builder().createVector();
+    }
+    if(dOdxVecRealPtr==NULL)
+    {
+      dOdxVecRealPtr = linearSystem_.builder().createVector();
+    }
+    if(dOdxVecImagPtr==NULL)
+    {
+      dOdxVecImagPtr = linearSystem_.builder().createVector();
+    }
 
-    dCdp_ = linearSystem_.builder().createMatrix ();
-    dGdp_ = linearSystem_.builder().createMatrix ();
+    if(dCdp_==NULL)
+    {
+      dCdp_ = linearSystem_.builder().createMatrix ();
+    }
+    if(dGdp_==NULL)
+    {
+      dGdp_ = linearSystem_.builder().createMatrix ();
+    }
 
-    origC_ = linearSystem_.builder().createMatrix ();
-    origG_ = linearSystem_.builder().createMatrix ();
+    if(origC_==NULL)
+    {
+      origC_ = linearSystem_.builder().createMatrix ();
+    }
+    if(origG_==NULL)
+    {
+      origG_ = linearSystem_.builder().createMatrix ();
+    }
 
-    origB_    = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
-    dBdp_     = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
-    dXdp_     = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
-    sensRhs_  = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
-    lambda_   = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
-    dOdXreal_ = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
-    dOdXimag_ = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
-    savedX_   = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
+    if(origB_==NULL)
+    {
+      origB_    = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
+    }
+    if(dBdp_==NULL)
+    {
+      dBdp_     = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
+    }
+    if(dXdp_==NULL)
+    {
+      dXdp_     = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
+    }
+    if(sensRhs_==NULL)
+    {
+      sensRhs_  = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
+    }
+    if(lambda_==NULL)
+    {
+      lambda_   = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
+    }
+    if(dOdXreal_==NULL)
+    {
+      dOdXreal_ = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
+    }
+    if(dOdXimag_==NULL)
+    {
+      dOdXimag_ = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
+    }
+    if(savedX_==NULL)
+    {
+      savedX_   = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap);
+    }
 
     if (objFuncGiven_)
     {
@@ -1123,11 +1172,17 @@ bool AC::createLinearSystem_()
       }
     }
 
-    dBdpVector_.resize(numSensParams_);
-    for (int ii=0;ii<numSensParams_;++ii) { dBdpVector_[ii] = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap); }
-
-    dJdpVector_.resize(numSensParams_);
-    for (int ii=0;ii<numSensParams_;++ii) { dJdpVector_[ii] = Xyce::Linear::createBlockMatrix( numBlocks, offset, blockPattern, blockGraph.get(), baseFullGraph); }
+    if(dBdpVector_.size() == 0)
+    {
+      dBdpVector_.resize(numSensParams_);
+      for (int ii=0;ii<numSensParams_;++ii) { dBdpVector_[ii] = Xyce::Linear::createBlockVector(numBlocks, blockMap, baseMap); }
+    }
+    
+    if(dJdpVector_.size() == 0)
+    {
+      dJdpVector_.resize(numSensParams_);
+      for (int ii=0;ii<numSensParams_;++ii) { dJdpVector_[ii] = Xyce::Linear::createBlockMatrix( numBlocks, offset, blockPattern, blockGraph.get(), baseFullGraph); }
+    }
 
   }
 
@@ -1625,9 +1680,13 @@ bool AC::precomputeDCsensitivities_ ()
   // model parameter sweeps, then this function could be called multiple times, 
   // and then they would be needed throughout the calculation.
   delete dCdp_;
+  dCdp_=NULL;
   delete dGdp_;
+  dGdp_=NULL;
   delete origC_;
+  origC_=NULL;
   delete origG_;
+  origG_=NULL;
 
   return true;
 }
